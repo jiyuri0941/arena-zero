@@ -2,496 +2,2659 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>ARENA ZERO</title>
+
 <style>
-*{box-sizing:border-box}
-body{margin:0;overflow:hidden;background:#10151c;color:white;font-family:Arial,sans-serif;touch-action:none}
-button{border:2px solid #71869d;background:#202e40;color:white;border-radius:12px;padding:14px 22px;font-size:17px;font-weight:bold;cursor:pointer}
-button:active{background:#527ca4}
-button.selected{background:#276b9e;border-color:#a8dcff}
-#menu{position:fixed;inset:0;z-index:10;background:linear-gradient(#10151ce8,#10151cfa),linear-gradient(135deg,#344b62,#10151c);display:flex;align-items:center;justify-content:center;text-align:center}
-.panel{width:min(92%,480px);padding:24px;background:#172331;border:1px solid #647b91;border-radius:20px}
-h1{font-size:40px;letter-spacing:4px;margin:8px}
-.sub{color:#a9bfd3;margin-bottom:24px}
-.row{display:flex;justify-content:center;gap:10px;margin:12px 0;flex-wrap:wrap}
-#hud{position:fixed;top:10px;left:10px;right:10px;z-index:3;pointer-events:none;display:none}
-#health{height:18px;background:#333;border:1px solid white;border-radius:20px;overflow:hidden;width:180px}
-#healthFill{height:100%;width:100%;background:#3bd47a}
-#status{font-size:14px;margin-top:6px;text-shadow:1px 1px 3px black}
-#controls{display:none;position:fixed;inset:0;z-index:4;pointer-events:none}
-.pad{position:absolute;bottom:22px;width:120px;height:120px;border-radius:50%;border:2px solid #ffffff77;background:#ffffff20;pointer-events:auto;touch-action:none}
-#joy{left:20px}
-#stick{position:absolute;width:48px;height:48px;border-radius:50%;background:#ffffff9c;left:34px;top:34px}
-.action{position:absolute;width:64px;height:64px;border-radius:50%;padding:0;background:#172b40cc;border:2px solid #b5d7f0;pointer-events:auto;font-size:12px}
-#fire{right:22px;bottom:36px;width:82px;height:82px;background:#9a3b3bcc}
-#jump{right:116px;bottom:42px}
-#slide{right:116px;bottom:115px}
-#aim{right:22px;bottom:135px}
-#defend{right:190px;bottom:35px}
-#utility{right:190px;bottom:110px}
-#roundEnd{display:none;position:fixed;z-index:8;inset:0;background:#000b;align-items:center;justify-content:center;text-align:center}
-#roundBox{background:#172331;padding:28px;border:1px solid #8297ac;border-radius:18px}
+* {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+}
+
+html, body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #10151c;
+    font-family: Arial, sans-serif;
+    touch-action: none;
+}
+
+#game {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+}
+
+canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.screen {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, #111923, #252e39);
+    color: white;
+    z-index: 20;
+}
+
+.panel {
+    width: min(90%, 520px);
+    padding: 25px;
+    border: 1px solid #566575;
+    border-radius: 18px;
+    background: rgba(12, 19, 27, .94);
+    text-align: center;
+    box-shadow: 0 15px 50px #0009;
+}
+
+.logo {
+    font-size: 38px;
+    font-weight: 900;
+    letter-spacing: 5px;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    color: #9eacbb;
+    margin-bottom: 25px;
+    font-size: 13px;
+}
+
+.menuButton {
+    width: 100%;
+    padding: 15px;
+    margin: 7px 0;
+    border: 1px solid #65778a;
+    border-radius: 10px;
+    background: #263647;
+    color: white;
+    font-size: 17px;
+    font-weight: bold;
+}
+
+.menuButton:active {
+    background: #47617c;
+    transform: scale(.98);
+}
+
+.menuButton.primary {
+    background: #2875c7;
+    border-color: #64aaff;
+}
+
+.smallText {
+    color: #94a3b2;
+    font-size: 12px;
+    line-height: 1.6;
+    margin-top: 18px;
+}
+
+#hud {
+    display: none;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    color: white;
+    z-index: 5;
+}
+
+#topHud {
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 8px 16px;
+    border-radius: 12px;
+    background: #101820c9;
+    white-space: nowrap;
+    font-weight: bold;
+    font-size: 13px;
+}
+
+#healthBox {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    width: 150px;
+    padding: 9px;
+    border-radius: 10px;
+    background: #101820cc;
+}
+
+#healthText {
+    font-size: 13px;
+    margin-bottom: 5px;
+}
+
+#healthBar {
+    height: 9px;
+    background: #39434c;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+#healthFill {
+    width: 100%;
+    height: 100%;
+    background: #43d17b;
+    transition: width .15s;
+}
+
+#weaponHud {
+    position: absolute;
+    right: 15px;
+    bottom: 18px;
+    min-width: 125px;
+    padding: 10px;
+    border-radius: 10px;
+    text-align: center;
+    background: #101820cc;
+}
+
+#weaponName {
+    font-size: 14px;
+    font-weight: bold;
+}
+
+#ammoText {
+    margin-top: 5px;
+    color: #b8c7d7;
+    font-size: 12px;
+}
+
+#crosshair {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 18px;
+    height: 18px;
+}
+
+#crosshair::before,
+#crosshair::after {
+    content: "";
+    position: absolute;
+    background: white;
+    box-shadow: 0 0 3px black;
+}
+
+#crosshair::before {
+    width: 2px;
+    height: 18px;
+    left: 8px;
+}
+
+#crosshair::after {
+    height: 2px;
+    width: 18px;
+    top: 8px;
+}
+
+#controls {
+    display: none;
+    position: absolute;
+    inset: 0;
+    z-index: 8;
+    pointer-events: none;
+}
+
+.joystickArea {
+    position: absolute;
+    left: 20px;
+    bottom: 25px;
+    width: 145px;
+    height: 145px;
+    pointer-events: auto;
+}
+
+#joyBase {
+    position: absolute;
+    left: 12px;
+    bottom: 5px;
+    width: 125px;
+    height: 125px;
+    border: 2px solid #ffffff55;
+    border-radius: 50%;
+    background: #17253677;
+}
+
+#joyKnob {
+    position: absolute;
+    width: 53px;
+    height: 53px;
+    left: 48px;
+    bottom: 41px;
+    border-radius: 50%;
+    background: #d9e5f0aa;
+    border: 2px solid #ffffffbb;
+    box-shadow: 0 3px 12px #0008;
+}
+
+.actionButton {
+    position: absolute;
+    width: 62px;
+    height: 62px;
+    border-radius: 50%;
+    border: 2px solid #ffffff99;
+    background: #23384dcc;
+    color: white;
+    font-weight: bold;
+    font-size: 12px;
+    pointer-events: auto;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    touch-action: none;
+}
+
+#fireButton {
+    right: 25px;
+    bottom: 95px;
+    width: 78px;
+    height: 78px;
+    background: #a33c3ccc;
+}
+
+#jumpButton {
+    right: 115px;
+    bottom: 30px;
+}
+
+#slideButton {
+    right: 195px;
+    bottom: 25px;
+}
+
+#aimButton {
+    right: 30px;
+    bottom: 190px;
+}
+
+#switchButton {
+    right: 110px;
+    bottom: 190px;
+}
+
+#utilityButton {
+    right: 195px;
+    bottom: 105px;
+}
+
+#notice {
+    position: absolute;
+    left: 50%;
+    top: 23%;
+    transform: translateX(-50%);
+    padding: 10px 18px;
+    border-radius: 10px;
+    background: #101820dd;
+    color: white;
+    font-weight: bold;
+    opacity: 0;
+    transition: opacity .2s;
+    text-align: center;
+}
+
+#roundScreen {
+    display: none;
+    position: absolute;
+    inset: 0;
+    z-index: 15;
+    justify-content: center;
+    align-items: center;
+    background: #07101bcc;
+    color: white;
+    text-align: center;
+}
+
+#roundTitle {
+    font-size: 34px;
+    font-weight: 900;
+    margin-bottom: 12px;
+}
+
+#roundDescription {
+    color: #b6c3d1;
+    margin-bottom: 20px;
+}
+
+@media (orientation: portrait) {
+    #rotateMessage {
+        display: flex;
+    }
+}
+
+#rotateMessage {
+    display: none;
+    position: absolute;
+    inset: 0;
+    z-index: 50;
+    background: #101923;
+    color: white;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 19px;
+    font-weight: bold;
+}
+
+@media (max-height: 430px) {
+    .joystickArea {
+        transform: scale(.82);
+        transform-origin: bottom left;
+    }
+
+    .actionButton {
+        transform: scale(.85);
+    }
+
+    #healthBox {
+        transform: scale(.85);
+        transform-origin: top left;
+    }
+}
 </style>
 </head>
+
 <body>
+<div id="game">
 
-<div id="menu">
-<div class="panel">
-<h1>ARENA ZERO</h1>
-<div class="sub">TACTICAL 3D ARENA</div>
-<h3>경기 모드</h3>
-<div class="row">
-<button id="mode1" class="selected">1 대 1</button>
-<button id="mode2">2 대 2</button>
-</div>
-<h3>주 장비</h3>
-<div class="row">
-<button class="primary selected" data-v="pulse">펄스</button>
-<button class="primary" data-v="rocket">충격파</button>
-<button class="primary" data-v="sniper">정밀 광선</button>
-</div>
-<h3>방어 장비</h3>
-<div class="row">
-<button class="def selected" data-v="mirror">미러</button>
-<button class="def" data-v="shield">실드</button>
-</div>
-<h3>보조 장비</h3>
-<div class="row">
-<button class="util selected" data-v="smoke">연막</button>
-<button class="util" data-v="grenade">충격 구체</button>
-<button class="util" data-v="fire">화염 필드</button>
-</div>
-<button id="start" style="width:100%;margin-top:20px;background:#286a9d">전투 시작</button>
-</div>
-</div>
+    <div id="menu" class="screen">
+        <div class="panel">
+            <div class="logo">ARENA ZERO</div>
+            <div class="subtitle">TACTICAL ARENA SIMULATION</div>
 
-<div id="hud">
-<div id="health"><div id="healthFill"></div></div>
-<div id="status">준비 중...</div>
-</div>
+            <button class="menuButton primary" id="oneMode">
+                1 대 1 대전
+            </button>
 
-<div id="controls">
-<div id="joy" class="pad"><div id="stick"></div></div>
-<button id="fire" class="action">발사</button>
-<button id="jump" class="action">점프</button>
-<button id="slide" class="action">슬라이드</button>
-<button id="aim" class="action">조준</button>
-<button id="defend" class="action">방어</button>
-<button id="utility" class="action">보조</button>
-</div>
+            <button class="menuButton" id="twoMode">
+                2 대 2 팀 대전
+            </button>
 
-<div id="roundEnd">
-<div id="roundBox">
-<h2 id="result">라운드 종료</h2>
-<p id="score"></p>
-<button id="next">다음 라운드</button>
-</div>
+            <button class="menuButton" id="startButton">
+                게임 시작
+            </button>
+
+            <div class="smallText">
+                모바일 가로 화면 권장<br>
+                왼쪽 조이스틱: 이동<br>
+                화면 드래그: 시점 회전<br>
+                오른쪽 원형 버튼: 행동
+            </div>
+        </div>
+    </div>
+
+    <div id="rotateMessage">
+        화면을 가로로 돌려 주세요.
+    </div>
+
+    <div id="hud">
+        <div id="healthBox">
+            <div id="healthText">체력 100 / 100</div>
+            <div id="healthBar">
+                <div id="healthFill"></div>
+            </div>
+        </div>
+
+        <div id="topHud">
+            <span id="modeText">1 대 1</span>
+            <span id="roundText">ROUND 1</span>
+            <span id="scoreText">0 : 0</span>
+            <span id="timerText">02:00</span>
+        </div>
+
+        <div id="crosshair"></div>
+
+        <div id="weaponHud">
+            <div id="weaponName">펄스 장치</div>
+            <div id="ammoText">에너지 12 / 12</div>
+        </div>
+
+        <div id="notice"></div>
+    </div>
+
+    <div id="controls">
+        <div class="joystickArea" id="joystickArea">
+            <div id="joyBase"></div>
+            <div id="joyKnob"></div>
+        </div>
+
+        <button class="actionButton" id="jumpButton">점프</button>
+        <button class="actionButton" id="slideButton">슬라이딩</button>
+        <button class="actionButton" id="aimButton">조준</button>
+        <button class="actionButton" id="fireButton">발사</button>
+        <button class="actionButton" id="switchButton">장비</button>
+        <button class="actionButton" id="utilityButton">보조</button>
+    </div>
+
+    <div id="roundScreen">
+        <div>
+            <div id="roundTitle">ROUND 1</div>
+            <div id="roundDescription">준비하세요.</div>
+            <button class="menuButton primary" id="continueButton">
+                다음 라운드
+            </button>
+            <button class="menuButton" id="backButton">
+                메인 메뉴
+            </button>
+        </div>
+    </div>
+
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js"></script>
+
 <script>
-const $=id=>document.getElementById(id);
+"use strict";
 
-let mode=1, primary="pulse", defense="mirror", utility="smoke";
-let scene,camera,renderer,clock;
-let player,bots=[],objects=[],projectiles=[];
-let running=false,round=1,playerWins=0,enemyWins=0;
-let hp=300, botHP=300;
-let yaw=0,pitch=0,aiming=false;
-let joyX=0,joyY=0;
-let keys={};
-let cooldown=0,defenseTime=0,shieldHits=0;
-let utilityCooldown=0,fireCooldown=0;
-let sliding=false,slideTime=0,verticalSpeed=0;
-let lastShot=0;
+/* =====================================
+   ARENA ZERO
+   PART 1: CORE ENGINE AND ARENA
+===================================== */
 
-function choose(group,value){
- document.querySelectorAll(group).forEach(b=>{
-  b.classList.toggle("selected",b.dataset.v===value);
- });
-}
-$("mode1").onclick=()=>{mode=1;$("mode1").classList.add("selected");$("mode2").classList.remove("selected")};
-$("mode2").onclick=()=>{mode=2;$("mode2").classList.add("selected");$("mode1").classList.remove("selected")};
-
-document.querySelectorAll(".primary").forEach(b=>b.onclick=()=>{
- primary=b.dataset.v;choose(".primary",primary);
-});
-document.querySelectorAll(".def").forEach(b=>b.onclick=()=>{
- defense=b.dataset.v;choose(".def",defense);
-});
-document.querySelectorAll(".util").forEach(b=>b.onclick=()=>{
- utility=b.dataset.v;choose(".util",utility);
-});
-
-function box(x,y,z,w,h,d,color){
- const m=new THREE.Mesh(
-  new THREE.BoxGeometry(w,h,d),
-  new THREE.MeshStandardMaterial({color})
- );
- m.position.set(x,y,z);scene.add(m);
- objects.push({mesh:m,x,z,w,d});
- return m;
-}
-
-function character(color,x,z){
- const g=new THREE.Group();
- const mat=new THREE.MeshStandardMaterial({color});
- const dark=new THREE.MeshStandardMaterial({color:0x202936});
- const body=new THREE.Mesh(new THREE.BoxGeometry(.65,.85,.35),mat);
- body.position.y=1.25;g.add(body);
- const head=new THREE.Mesh(new THREE.BoxGeometry(.48,.48,.48),new THREE.MeshStandardMaterial({color:0xe0b99b}));
- head.position.y=1.95;g.add(head);
- const legs=[];
- for(let s of [-1,1]){
-  const leg=new THREE.Mesh(new THREE.BoxGeometry(.25,.65,.28),dark);
-  leg.position.set(s*.18,.5,0);g.add(leg);legs.push(leg);
-  const arm=new THREE.Mesh(new THREE.BoxGeometry(.22,.7,.25),mat);
-  arm.position.set(s*.48,1.3,0);g.add(arm);
- }
- g.position.set(x,0,z);scene.add(g);
- return {group:g,legs,hp:300,alive:true,attack:0};
-}
-
-function init(){
- if(renderer)renderer.dispose();
- scene=new THREE.Scene();
- scene.background=new THREE.Color(0x9db5c9);
- scene.fog=new THREE.Fog(0x9db5c9,35,100);
-
- camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,150);
- renderer=new THREE.WebGLRenderer({antialias:true});
- renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
- renderer.setSize(innerWidth,innerHeight);
- document.body.appendChild(renderer.domElement);
-
- scene.add(new THREE.HemisphereLight(0xffffff,0x47546a,2));
- const sun=new THREE.DirectionalLight(0xffffff,2);
- sun.position.set(10,20,8);scene.add(sun);
-
- const ground=new THREE.Mesh(
-  new THREE.PlaneGeometry(100,100),
-  new THREE.MeshStandardMaterial({color:0x65766b})
- );
- ground.rotation.x=-Math.PI/2;scene.add(ground);
-
- // 경기장 구조물
- box(0,2,-18,30,4,1,0x586b7c);
- box(-15,2,0,1,4,36,0x586b7c);
- box(15,2,0,1,4,36,0x586b7c);
- box(0,2,18,30,4,1,0x586b7c);
-
- box(-6,1,-6,4,2,4,0x778b9d);
- box(6,1,6,4,2,4,0x778b9d);
- box(0,1,0,3,2,3,0x53697c);
- box(-9,2,8,4,4,4,0x687c8e);
- box(9,2,-8,4,4,4,0x687c8e);
-
- // 건물 지붕과 경사로
- box(-9,4.1,8,4.2,.3,4.2,0x8497a7);
- box(9,4.1,-8,4.2,.3,4.2,0x8497a7);
- const ramp=box(-6,1.3,8,3,2.6,4,0x8796a4);
- ramp.rotation.x=-.35;
-
- player=character(0x328bd1,0,10);
- player.group.rotation.y=Math.PI;
-
- bots=[];
- const count=mode===1?1:2;
- for(let i=0;i<count;i++){
-  bots.push(character(0xd64e4e,(i===0?-4:4),-10));
- }
- camera.position.set(0,1.65,10);
- yaw=0;pitch=0;
-}
-
-function resetRound(){
- hp=300;botHP=300;
- player.hp=300;player.alive=true;
- player.group.position.set(0,0,10);
- bots.forEach((b,i)=>{
-  b.hp=300;b.alive=true;
-  b.group.visible=true;
-  b.group.position.set(i===0?-4:4,0,-10);
- });
- projectiles.forEach(p=>scene.remove(p.mesh));
- projectiles=[];
- defenseTime=0;shieldHits=0;
- cooldown=0;utilityCooldown=0;
- $("healthFill").style.width="100%";
- $("roundEnd").style.display="none";
- running=true;
-}
-
-function startGame(){
- $("menu").style.display="none";
- $("hud").style.display="block";
- $("controls").style.display="block";
- init();
- resetRound();
-}
-
-$("start").addEventListener("click",startGame);
-$("next").onclick=()=>{
- if(round>=5||playerWins>=3||enemyWins>=3){
-  round=1;playerWins=0;enemyWins=0;
- }
- else round++;
- resetRound();
+const CONFIG = {
+    maxHealth: 100,
+    roundDuration: 120,
+    totalRounds: 5,
+    playerSpeed: 7.0,
+    jumpPower: 8.5,
+    gravity: 21,
+    slideSpeed: 11,
+    slideDuration: 0.65,
+    lookSensitivity: 0.004,
+    joystickRadius: 42,
+    arenaSize: 64,
+    gridSize: 1.5
 };
 
-function moveActor(actor,dx,dz){
- const p=actor.group.position;
- const nx=p.x+dx,nz=p.z+dz;
- if(Math.abs(nx)>14||Math.abs(nz)>17)return;
- let blocked=false;
- for(const o of objects){
-  if(Math.abs(nx-o.x)<o.w/2+.45 && Math.abs(nz-o.z)<o.d/2+.45){
-   blocked=true;break;
-  }
- }
- if(!blocked){p.x=nx;p.z=nz;}
-}
+const STATE = {
+    mode: 1,
+    running: false,
+    round: 1,
+    playerScore: 0,
+    enemyScore: 0,
+    time: CONFIG.roundDuration,
+    health: CONFIG.maxHealth,
+    aiming: false,
+    sliding: false,
+    jumping: false,
+    gameOver: false
+};
 
-function shoot(){
- const now=performance.now();
- if(now-lastShot< (primary==="pulse"?120:primary==="rocket"?900:1100))return;
- lastShot=now;
- const dir=new THREE.Vector3();
- camera.getWorldDirection(dir);
- const origin=camera.position.clone();
- let damage=primary==="pulse"?30:primary==="rocket"?50:75;
- if(primary==="sniper")damage=75;
+let scene;
+let camera;
+let renderer;
+let clock;
 
- const mesh=new THREE.Mesh(
-  new THREE.SphereGeometry(primary==="rocket"?.22:.09,10,10),
-  new THREE.MeshBasicMaterial({color:primary==="pulse"?0x43d9ff:primary==="rocket"?0xffa34a:0xffffff})
- );
- mesh.position.copy(origin);scene.add(mesh);
- projectiles.push({mesh,dir,damage,life:70,team:"player",type:primary});
-}
+let player;
+let playerVelocityY = 0;
+let cameraYaw = 0;
+let cameraPitch = 0;
 
-function damageBot(bot,damage){
- if(!bot.alive)return;
- bot.hp-=damage;
- if(bot.hp<=0){
-  bot.hp=0;bot.alive=false;bot.group.visible=false;
- }
-}
+let obstacles = [];
+let groundObjects = [];
+let aiActors = [];
+let effects = [];
 
-function updateProjectiles(){
- for(let i=projectiles.length-1;i>=0;i--){
-  const p=projectiles[i];
-  p.mesh.position.addScaledVector(p.dir,.65);
-  p.life--;
-  if(p.team==="player"){
-   for(const b of bots){
-    if(!b.alive)continue;
-    const d=p.mesh.position.distanceTo(
-     b.group.position.clone().add(new THREE.Vector3(0,1.3,0))
-    );
-    if(d<.8){
-     damageBot(b,p.damage);
-     p.life=0;break;
+let joystick = {
+    active: false,
+    pointerId: null,
+    x: 0,
+    y: 0
+};
+
+let input = {
+    forward: 0,
+    side: 0,
+    jump: false,
+    slide: false,
+    fire: false
+};
+
+let roundTimer = 0;
+let aiPathTimer = 0;
+let weaponIndex = 0;
+
+const WEAPONS = [
+    {
+        name: "펄스 장치",
+        energy: 12,
+        maxEnergy: 12,
+        damage: 12,
+        delay: 0.28,
+        range: 45,
+        color: 0x65d9ff
+    },
+    {
+        name: "충격파 장치",
+        energy: 5,
+        maxEnergy: 5,
+        damage: 25,
+        delay: 0.85,
+        range: 22,
+        color: 0xffc45c
+    },
+    {
+        name: "정밀 광선",
+        energy: 8,
+        maxEnergy: 8,
+        damage: 18,
+        delay: 0.55,
+        range: 65,
+        color: 0xd49aff
     }
-   }
-  }else{
-   const d=p.mesh.position.distanceTo(camera.position);
-   if(d<.9){receiveDamage(p.damage);p.life=0;}
-  }
-  if(p.life<=0){scene.remove(p.mesh);projectiles.splice(i,1);}
- }
+];
+
+let currentWeapon = WEAPONS[0];
+let fireCooldown = 0;
+
+const $ = id => document.getElementById(id);
+
+function showNotice(message, duration = 1500) {
+    const el = $("notice");
+    el.textContent = message;
+    el.style.opacity = "1";
+
+    clearTimeout(showNotice.timer);
+    showNotice.timer = setTimeout(() => {
+        el.style.opacity = "0";
+    }, duration);
 }
 
-function receiveDamage(d){
- if(defense==="mirror"&&defenseTime>0){
-  const b=bots.find(x=>x.alive);
-  if(b)damageBot(b,d);
-  return;
- }
- if(defense==="shield"&&shieldHits>0){
-  shieldHits--;return;
- }
- hp=Math.max(0,hp-d);
- $("healthFill").style.width=(hp/300*100)+"%";
- if(hp<=0)finishRound(false);
+function clamp(value, min, max) {
+    return Math.max(min, Math.min(max, value));
 }
 
-function botAttack(bot){
- if(!bot.alive)return;
- const origin=bot.group.position.clone().add(new THREE.Vector3(0,1.5,0));
- const target=camera.position.clone();
- const dir=target.sub(origin).normalize();
- const mesh=new THREE.Mesh(
-  new THREE.SphereGeometry(.1,8,8),
-  new THREE.MeshBasicMaterial({color:0xff5555})
- );
- mesh.position.copy(origin);scene.add(mesh);
- projectiles.push({mesh,dir,damage:30,life:55,team:"bot"});
+function distance2D(a, b) {
+    const dx = a.x - b.x;
+    const dz = a.z - b.z;
+    return Math.sqrt(dx * dx + dz * dz);
 }
 
-function updateBots(dt){
- bots.forEach(bot=>{
-  if(!bot.alive)return;
-  const p=bot.group.position;
-  const target=player.group.position;
-  const dx=target.x-p.x,dz=target.z-p.z;
-  const dist=Math.hypot(dx,dz);
-  if(dist>7){
-   moveActor(bot,dx/dist*dt*2.7,dz/dist*dt*2.7);
-  }else if(dist>3){
-   moveActor(bot,-dz/dist*dt*1.1,dx/dist*dt*1.1);
-  }
-  bot.attack-=dt;
-  if(dist<16&&bot.attack<=0){
-   botAttack(bot);bot.attack=1.2+Math.random();
-  }
- });
- if(bots.every(b=>!b.alive))finishRound(true);
+function createMaterial(color, roughness = 0.8) {
+    return new THREE.MeshStandardMaterial({
+        color,
+        roughness
+    });
 }
 
-function finishRound(win){
- if(!running)return;
- running=false;
- if(win)playerWins++;else enemyWins++;
- $("result").textContent=win?"라운드 승리!":"라운드 패배";
- $("score").textContent=`라운드 ${round} / 5　　나 ${playerWins} : ${enemyWins} 상대`;
- $("roundEnd").style.display="flex";
+function addBox(x, y, z, width, height, depth, color, solid = true) {
+    const geometry = new THREE.BoxGeometry(width, height, depth);
+    const material = createMaterial(color);
+    const mesh = new THREE.Mesh(geometry, material);
+
+    mesh.position.set(x, y + height / 2, z);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+
+    scene.add(mesh);
+
+    if (solid) {
+        obstacles.push({
+            minX: x - width / 2,
+            maxX: x + width / 2,
+            minZ: z - depth / 2,
+            maxZ: z + depth / 2,
+            height,
+            mesh
+        });
+    }
+
+    return mesh;
 }
 
-function useDefense(){
- if(defense==="mirror"){defenseTime=3;}
- else{shieldHits=5;}
-}
-function useUtility(){
- if(utilityCooldown>0)return;
- utilityCooldown=20;
- if(utility==="smoke"){
-  const s=new THREE.Mesh(
-   new THREE.SphereGeometry(3,16,12),
-   new THREE.MeshBasicMaterial({color:0xaaaaaa,transparent:true,opacity:.5})
-  );
-  s.position.copy(player.group.position);s.position.y=2;
-  scene.add(s);setTimeout(()=>scene.remove(s),4000);
- }else if(utility==="grenade"){
-  bots.forEach(b=>{
-   if(b.alive&&b.group.position.distanceTo(player.group.position)<5)damageBot(b,150);
-  });
- }else{
-  bots.forEach(b=>{
-   if(b.alive&&b.group.position.distanceTo(player.group.position)<4)damageBot(b,20);
-  });
- }
-}
+function addGround() {
+    const groundGeometry = new THREE.PlaneGeometry(
+        CONFIG.arenaSize,
+        CONFIG.arenaSize
+    );
 
-function update(dt){
- if(!running)return;
- cooldown=Math.max(0,cooldown-dt);
- defenseTime=Math.max(0,defenseTime-dt);
- utilityCooldown=Math.max(0,utilityCooldown-dt);
- slideTime=Math.max(0,slideTime-dt);
- sliding=slideTime>0;
+    const groundMaterial = new THREE.MeshStandardMaterial({
+        color: 0x64705f,
+        roughness: 1
+    });
 
- let speed=sliding?8:5;
- const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
- const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
- const movement=new THREE.Vector3();
- movement.addScaledVector(forward,-joyY);
- movement.addScaledVector(right,joyX);
- if(keys.w)movement.add(forward);
- if(keys.s)movement.sub(forward);
- if(keys.a)movement.sub(right);
- if(keys.d)movement.add(right);
- if(movement.length()>0){
-  movement.normalize().multiplyScalar(speed*dt);
-  moveActor(player,movement.x,movement.z);
- }
- if(player.group.position.y>0||verticalSpeed>0){
-  verticalSpeed-=18*dt;
-  player.group.position.y+=verticalSpeed*dt;
-  if(player.group.position.y<0){player.group.position.y=0;verticalSpeed=0;}
- }
- camera.position.set(player.group.position.x,1.65+player.group.position.y,player.group.position.z);
- camera.rotation.order="YXZ";
- camera.rotation.y=yaw;camera.rotation.x=pitch;
- updateBots(dt);
- updateProjectiles();
- $("status").textContent=`HP ${hp} / 300　|　라운드 ${round}　|　상대 ${bots.filter(b=>b.alive).length}명`;
+    const ground = new THREE.Mesh(groundGeometry, groundMaterial);
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    const grid = new THREE.GridHelper(
+        CONFIG.arenaSize,
+        32,
+        0x53604f,
+        0x737e6d
+    );
+
+    grid.position.y = 0.015;
+    scene.add(grid);
 }
 
-clock=new THREE.Clock();
-function animate(){
- requestAnimationFrame(animate);
- if(!renderer)return;
- const dt=Math.min(clock.getDelta(),.04);
- update(dt);
- renderer.render(scene,camera);
-}
-animate();
+function addBoundary() {
+    const s = CONFIG.arenaSize / 2;
+    const wallHeight = 4;
+    const wallThickness = 2;
 
-$("fire").addEventListener("pointerdown",e=>{e.preventDefault();shoot();});
-$("jump").onclick=()=>{if(player&&player.group.position.y<=0.01)verticalSpeed=7;};
-$("slide").onclick=()=>{slideTime=.7;};
-$("aim").onpointerdown=()=>{aiming=true;camera.fov=48;camera.updateProjectionMatrix();};
-$("aim").onpointerup=$("aim").onpointercancel=()=>{
- aiming=false;camera.fov=75;camera.updateProjectionMatrix();
+    addBox(0, 0, -s, CONFIG.arenaSize, wallHeight, wallThickness, 0x35404b);
+    addBox(0, 0, s, CONFIG.arenaSize, wallHeight, wallThickness, 0x35404b);
+    addBox(-s, 0, 0, wallThickness, wallHeight, CONFIG.arenaSize, 0x35404b);
+    addBox(s, 0, 0, wallThickness, wallHeight, CONFIG.arenaSize, 0x35404b);
+}
+
+function addBuilding(x, z, width, depth, height) {
+    const building = new THREE.Group();
+
+    const body = new THREE.Mesh(
+        new THREE.BoxGeometry(width, height, depth),
+        createMaterial(0x737d88)
+    );
+
+    body.position.y = height / 2;
+    body.castShadow = true;
+    body.receiveShadow = true;
+    building.add(body);
+
+    const roof = new THREE.Mesh(
+        new THREE.BoxGeometry(width + 0.4, 0.35, depth + 0.4),
+        createMaterial(0x3d4854)
+    );
+
+    roof.position.y = height + 0.15;
+    roof.castShadow = true;
+    building.add(roof);
+
+    building.position.set(x, 0, z);
+    scene.add(building);
+
+    obstacles.push({
+        minX: x - width / 2,
+        maxX: x + width / 2,
+        minZ: z - depth / 2,
+        maxZ: z + depth / 2,
+        height: height + 0.35,
+        mesh: building,
+        building: true
+    });
+
+    return building;
+}
+
+function addRamp(x, z, width, length, height, rotation = 0) {
+    const group = new THREE.Group();
+
+    const ramp = new THREE.Mesh(
+        new THREE.BoxGeometry(width, 0.35, length),
+        createMaterial(0x8995a1)
+    );
+
+    ramp.position.y = height / 2;
+    ramp.rotation.x = -Math.atan2(height, length);
+    ramp.castShadow = true;
+    ramp.receiveShadow = true;
+
+    group.add(ramp);
+    group.position.set(x, 0, z);
+    group.rotation.y = rotation;
+    scene.add(group);
+
+    return group;
+}
+
+function addCrate(x, z, size = 2) {
+    const crate = addBox(
+        x, 0, z,
+        size, size, size,
+        0x9a7650
+    );
+
+    const edgeMaterial = createMaterial(0x493b2d);
+
+    const edge = new THREE.LineSegments(
+        new THREE.EdgesGeometry(crate.geometry),
+        new THREE.LineBasicMaterial({ color: 0x493b2d })
+    );
+
+    edge.position.copy(crate.position);
+    scene.add(edge);
+}
+
+function createArena() {
+    obstacles = [];
+    groundObjects = [];
+
+    addGround();
+    addBoundary();
+
+    // 중앙 엄폐 구역
+    addCrate(0, 0, 3);
+    addCrate(-5, 0, 2);
+    addCrate(5, 0, 2);
+
+    // 서쪽 건물
+    addBuilding(-17, -12, 10, 9, 5);
+    addBuilding(-17, 13, 10, 9, 6);
+
+    // 동쪽 건물
+    addBuilding(17, -12, 10, 9, 5);
+    addBuilding(17, 13, 10, 9, 6);
+
+    // 중앙 건물과 엄폐물
+    addBuilding(0, -20, 12, 7, 4);
+    addBuilding(0, 20, 12, 7, 4);
+
+    addCrate(-10, -4, 2.5);
+    addCrate(10, 4, 2.5);
+    addCrate(-10, 10, 2);
+    addCrate(10, -10, 2);
+
+    // 추가 장애물
+    addCrate(-23, 0, 2);
+    addCrate(23, 0, 2);
+    addCrate(-23, 18, 2);
+    addCrate(23, -18, 2);
+
+    // 경사로
+    addRamp(-17, -5, 5, 9, 5, 0);
+    addRamp(17, 5, 5, 9, 5, Math.PI);
+
+    // 맵 장식 기둥
+    for (let i = -2; i <= 2; i++) {
+        if (i === 0) continue;
+
+        addBox(
+            i * 11,
+            0,
+            -27,
+            1.2,
+            3,
+            1.2,
+            0x4b5968,
+            true
+        );
+    }
+
+    // 맵 조명 장식
+    for (let x = -24; x <= 24; x += 16) {
+        const lamp = new THREE.PointLight(0xaacfff, 1.1, 15);
+        lamp.position.set(x, 5, 0);
+        scene.add(lamp);
+    }
+}
+
+function canMove(x, z, radius = 0.55) {
+    const limit = CONFIG.arenaSize / 2 - 2;
+
+    if (x < -limit || x > limit || z < -limit || z > limit) {
+        return false;
+    }
+
+    for (const obstacle of obstacles) {
+        const nearestX = clamp(x, obstacle.minX, obstacle.maxX);
+        const nearestZ = clamp(z, obstacle.minZ, obstacle.maxZ);
+
+        const dx = x - nearestX;
+        const dz = z - nearestZ;
+
+        if (dx * dx + dz * dz < radius * radius) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+function createCharacter(team = "blue") {
+    const group = new THREE.Group();
+
+    const color = team === "blue" ? 0x438bd1 : 0xc65a5a;
+    const dark = team === "blue" ? 0x244d79 : 0x713232;
+
+    const body = new THREE.Mesh(
+        new THREE.BoxGeometry(0.9, 1.1, 0.48),
+        createMaterial(color)
+    );
+
+    body.position.y = 1.55;
+    body.castShadow = true;
+    group.add(body);
+
+    const head = new THREE.Mesh(
+        new THREE.BoxGeometry(0.65, 0.65, 0.65),
+        createMaterial(0xd9b99d)
+    );
+
+    head.position.y = 2.45;
+    head.castShadow = true;
+    group.add(head);
+
+    const legs = [];
+
+    for (let side of [-1, 1]) {
+        const leg = new THREE.Mesh(
+            new THREE.BoxGeometry(0.32, 0.85, 0.38),
+            createMaterial(dark)
+        );
+
+        leg.position.set(side * 0.23, 0.55, 0);
+        leg.castShadow = true;
+        group.add(leg);
+        legs.push(leg);
+    }
+
+    const arms = [];
+
+    for (let side of [-1, 1]) {
+        const arm = new THREE.Mesh(
+            new THREE.BoxGeometry(0.28, 0.9, 0.3),
+            createMaterial(dark)
+        );
+
+        arm.position.set(side * 0.62, 1.55, 0);
+        arm.castShadow = true;
+        group.add(arm);
+        arms.push(arm);
+    }
+
+    scene.add(group);
+
+    return {
+        group,
+        body,
+        head,
+        legs,
+        arms,
+        team,
+        health: 100,
+        alive: true,
+        walkPhase: 0
+    };
+}
+
+function createPlayer() {
+    player = createCharacter("blue");
+    player.group.position.set(0, 0, 24);
+
+    cameraYaw = Math.PI;
+    cameraPitch = 0;
+    playerVelocityY = 0;
+}
+
+function setupRenderer() {
+    scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x9bb4c7);
+    scene.fog = new THREE.Fog(0x9bb4c7, 55, 105);
+
+    camera = new THREE.PerspectiveCamera(
+        75,
+        window.innerWidth / window.innerHeight,
+        0.1,
+        180
+    );
+
+    renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        powerPreference: "high-performance"
+    });
+
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.6));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    $("game").appendChild(renderer.domElement);
+
+    clock = new THREE.Clock();
+
+    const hemi = new THREE.HemisphereLight(
+        0xdceeff,
+        0x59634f,
+        2
+    );
+
+    scene.add(hemi);
+
+    const sun = new THREE.DirectionalLight(0xffffff, 2.2);
+    sun.position.set(-20, 35, 15);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(1024, 1024);
+    scene.add(sun);
+}
+
+function resizeGame() {
+    if (!camera || !renderer) return;
+
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+
+    renderer.setSize(window.innerWidth, window.innerHeight);
+}
+
+window.addEventListener("resize", resizeGame);
+
+function startGame() {
+    $("menu").style.display = "none";
+    $("hud").style.display = "block";
+    $("controls").style.display = "block";
+    $("roundScreen").style.display = "none";
+
+    STATE.running = true;
+    STATE.gameOver = false;
+    STATE.round = 1;
+    STATE.playerScore = 0;
+    STATE.enemyScore = 0;
+    STATE.health = CONFIG.maxHealth;
+    STATE.time = CONFIG.roundDuration;
+
+    aiActors = [];
+    effects = [];
+
+    setupRenderer();
+    createArena();
+    createPlayer();
+
+    updateHUD();
+    showNotice("ARENA ZERO에 입장했습니다!");
+
+    if (!animationStarted) {
+        animationStarted = true;
+        animate();
+    }
+}
+
+let animationStarted = false;
+
+function updateHUD() {
+    $("modeText").textContent = STATE.mode === 1 ? "1 대 1" : "2 대 2";
+    $("roundText").textContent = "ROUND " + STATE.round;
+    $("scoreText").textContent =
+        STATE.playerScore + " : " + STATE.enemyScore;
+
+    $("timerText").textContent =
+        "02:" + String(Math.max(0, Math.ceil(STATE.time)) % 60).padStart(2, "0");
+
+    $("healthText").textContent =
+        "체력 " + Math.ceil(STATE.health) + " / 100";
+
+    $("healthFill").style.width =
+        clamp(STATE.health, 0, 100) + "%";
+
+    $("weaponName").textContent = currentWeapon.name;
+    $("ammoText").textContent =
+        "에너지 " + currentWeapon.energy + " / " + currentWeapon.maxEnergy;
+}
+
+function endRound(won) {
+    if (!STATE.running) return;
+
+    STATE.running = false;
+
+    if (won) {
+        STATE.playerScore++;
+    } else {
+        STATE.enemyScore++;
+    }
+
+    updateHUD();
+
+    $("roundScreen").style.display = "flex";
+    $("roundTitle").textContent = won ? "ROUND 승리" : "ROUND 패배";
+    $("roundDescription").textContent =
+        "현재 점수 " + STATE.playerScore + " : " + STATE.enemyScore;
+
+    if (
+        STATE.round >= CONFIG.totalRounds ||
+        STATE.playerScore >= 3 ||
+        STATE.enemyScore >= 3
+    ) {
+        $("roundTitle").textContent =
+            STATE.playerScore > STATE.enemyScore ? "최종 승리!" : "최종 패배";
+        $("continueButton").style.display = "none";
+    } else {
+        $("continueButton").style.display = "block";
+    }
+}
+
+function nextRound() {
+    if (STATE.round >= CONFIG.totalRounds ||
+        STATE.playerScore >= 3 ||
+        STATE.enemyScore >= 3) {
+        returnToMenu();
+        return;
+    }
+
+    STATE.round++;
+    STATE.health = CONFIG.maxHealth;
+    STATE.time = CONFIG.roundDuration;
+    STATE.running = true;
+
+    player.group.position.set(0, 0, 24);
+    player.health = 100;
+
+    aiActors.forEach(actor => {
+        scene.remove(actor.character.group);
+    });
+
+    aiActors = [];
+
+    createTeams();
+    updateHUD();
+
+    $("roundScreen").style.display = "none";
+    showNotice("ROUND " + STATE.round);
+}
+
+function returnToMenu() {
+    STATE.running = false;
+
+    $("roundScreen").style.display = "none";
+    $("hud").style.display = "none";
+    $("controls").style.display = "none";
+    $("menu").style.display = "flex";
+}/* =====================================
+   PART 2: AI SYSTEM
+   PATHFINDING / CHARACTER ANIMATION
+===================================== */
+
+function createAI(team, x, z) {
+    const character = createCharacter(team);
+
+    character.group.position.set(x, 0, z);
+
+    const actor = {
+        character,
+        team,
+        speed: team === "red" ? 4.2 : 3.7,
+        path: [],
+        pathIndex: 0,
+        pathTimer: 0,
+        attackTimer: 0,
+        animationTime: 0,
+        moving: false,
+        target: null,
+        homeX: x,
+        homeZ: z
+    };
+
+    aiActors.push(actor);
+    return actor;
+}
+
+function createTeams() {
+    aiActors.forEach(actor => {
+        scene.remove(actor.character.group);
+    });
+
+    aiActors = [];
+
+    if (STATE.mode === 1) {
+        createAI("red", 0, -24);
+    } else {
+        createAI("blue", -5, 17);
+        createAI("red", -5, -24);
+        createAI("red", 5, -24);
+    }
+}
+
+/* ---------- GRID PATHFINDING ---------- */
+
+const PATH_DIRECTIONS = [
+    [1, 0],
+    [-1, 0],
+    [0, 1],
+    [0, -1],
+    [1, 1],
+    [1, -1],
+    [-1, 1],
+    [-1, -1]
+];
+
+function worldToGrid(value) {
+    return Math.round(value / CONFIG.gridSize);
+}
+
+function gridToWorld(value) {
+    return value * CONFIG.gridSize;
+}
+
+function gridKey(x, z) {
+    return x + "," + z;
+}
+
+function gridIsWalkable(gx, gz) {
+    const x = gridToWorld(gx);
+    const z = gridToWorld(gz);
+
+    return canMove(x, z, 0.7);
+}
+
+function findAIPath(startX, startZ, targetX, targetZ) {
+    const sx = worldToGrid(startX);
+    const sz = worldToGrid(startZ);
+    const tx = worldToGrid(targetX);
+    const tz = worldToGrid(targetZ);
+
+    const startKey = gridKey(sx, sz);
+    const targetKey = gridKey(tx, tz);
+
+    if (startKey === targetKey) return [];
+
+    const queue = [[sx, sz]];
+    const visited = new Set([startKey]);
+    const parent = new Map();
+
+    let found = false;
+    let iterations = 0;
+
+    while (queue.length > 0 && iterations < 1400) {
+        iterations++;
+
+        const current = queue.shift();
+        const cx = current[0];
+        const cz = current[1];
+
+        if (cx === tx && cz === tz) {
+            found = true;
+            break;
+        }
+
+        for (const direction of PATH_DIRECTIONS) {
+            const nx = cx + direction[0];
+            const nz = cz + direction[1];
+            const key = gridKey(nx, nz);
+
+            if (visited.has(key)) continue;
+            if (!gridIsWalkable(nx, nz)) continue;
+
+            // 대각선 이동 시 모서리 통과 방지
+            if (direction[0] !== 0 && direction[1] !== 0) {
+                if (
+                    !gridIsWalkable(cx + direction[0], cz) ||
+                    !gridIsWalkable(cx, cz + direction[1])
+                ) {
+                    continue;
+                }
+            }
+
+            visited.add(key);
+            parent.set(key, gridKey(cx, cz));
+            queue.push([nx, nz]);
+        }
+    }
+
+    if (!found) return [];
+
+    const path = [];
+    let currentKey = targetKey;
+
+    while (currentKey !== startKey) {
+        const parts = currentKey.split(",");
+        path.unshift({
+            x: gridToWorld(Number(parts[0])),
+            z: gridToWorld(Number(parts[1]))
+        });
+
+        currentKey = parent.get(currentKey);
+
+        if (!currentKey) return [];
+    }
+
+    return simplifyAIPath(path);
+}
+
+function simplifyAIPath(path) {
+    if (path.length <= 2) return path;
+
+    const result = [path[0]];
+
+    for (let i = 1; i < path.length - 1; i++) {
+        const previous = result[result.length - 1];
+        const current = path[i];
+        const next = path[i + 1];
+
+        const directionA = Math.atan2(
+            current.z - previous.z,
+            current.x - previous.x
+        );
+
+        const directionB = Math.atan2(
+            next.z - current.z,
+            next.x - current.x
+        );
+
+        if (Math.abs(directionA - directionB) > 0.15) {
+            result.push(current);
+        }
+    }
+
+    result.push(path[path.length - 1]);
+    return result;
+}
+
+/* ---------- TARGET SELECTION ---------- */
+
+function getPlayerPosition() {
+    return player.group.position;
+}
+
+function getNearestEnemy(actor) {
+    let nearest = null;
+    let nearestDistance = Infinity;
+
+    for (const other of aiActors) {
+        if (other === actor) continue;
+        if (!other.character.alive) continue;
+        if (other.team === actor.team) continue;
+
+        const d = distance2D(
+            actor.character.group.position,
+            other.character.group.position
+        );
+
+        if (d < nearestDistance) {
+            nearestDistance = d;
+            nearest = other;
+        }
+    }
+
+    return nearest;
+}
+
+function getAITarget(actor) {
+    if (actor.team === "red") {
+        return getPlayerPosition();
+    }
+
+    if (STATE.mode === 2) {
+        const enemy = getNearestEnemy(actor);
+
+        if (enemy) {
+            return enemy.character.group.position;
+        }
+    }
+
+    return getPlayerPosition();
+}
+
+/* ---------- PATH UPDATE ---------- */
+
+function refreshAIPath(actor) {
+    const position = actor.character.group.position;
+    const target = getAITarget(actor);
+
+    if (!target) return;
+
+    actor.target = target;
+
+    const distance = distance2D(position, target);
+
+    // 너무 가까우면 위치를 유지
+    if (distance < 5) {
+        actor.path = [];
+        actor.pathIndex = 0;
+        return;
+    }
+
+    actor.path = findAIPath(
+        position.x,
+        position.z,
+        target.x,
+        target.z
+    );
+
+    actor.pathIndex = 0;
+}
+
+function moveAI(actor, dt) {
+    const character = actor.character;
+    const position = character.group.position;
+
+    actor.pathTimer -= dt;
+
+    if (actor.pathTimer <= 0) {
+        refreshAIPath(actor);
+        actor.pathTimer = 1.0;
+    }
+
+    if (!actor.path.length) {
+        actor.moving = false;
+        return;
+    }
+
+    const waypoint = actor.path[actor.pathIndex];
+
+    if (!waypoint) {
+        actor.moving = false;
+        return;
+    }
+
+    const dx = waypoint.x - position.x;
+    const dz = waypoint.z - position.z;
+
+    const distance = Math.sqrt(dx * dx + dz * dz);
+
+    if (distance < 0.8) {
+        actor.pathIndex++;
+
+        if (actor.pathIndex >= actor.path.length) {
+            actor.path = [];
+        }
+
+        return;
+    }
+
+    const directionX = dx / distance;
+    const directionZ = dz / distance;
+
+    const step = actor.speed * dt;
+
+    const nextX = position.x + directionX * step;
+    const nextZ = position.z + directionZ * step;
+
+    let moved = false;
+
+    if (canMove(nextX, position.z, 0.6)) {
+        position.x = nextX;
+        moved = true;
+    }
+
+    if (canMove(position.x, nextZ, 0.6)) {
+        position.z = nextZ;
+        moved = true;
+    }
+
+    actor.moving = moved;
+
+    if (moved) {
+        const targetRotation = Math.atan2(directionX, directionZ);
+
+        let difference =
+            targetRotation - character.group.rotation.y;
+
+        while (difference > Math.PI) difference -= Math.PI * 2;
+        while (difference < -Math.PI) difference += Math.PI * 2;
+
+        character.group.rotation.y += difference * Math.min(1, dt * 8);
+    }
+}
+
+/* ---------- CHARACTER ANIMATION ---------- */
+
+function animateAI(actor, dt) {
+    const character = actor.character;
+
+    actor.animationTime += dt;
+
+    const phase = actor.animationTime * 8;
+
+    if (actor.moving) {
+        character.legs[0].rotation.x = Math.sin(phase) * 0.55;
+        character.legs[1].rotation.x = Math.sin(phase + Math.PI) * 0.55;
+
+        character.arms[0].rotation.x =
+            Math.sin(phase + Math.PI) * 0.35;
+
+        character.arms[1].rotation.x =
+            Math.sin(phase) * 0.35;
+
+        character.body.position.y =
+            1.55 + Math.abs(Math.sin(phase)) * 0.045;
+    } else {
+        character.legs[0].rotation.x *= 0.8;
+        character.legs[1].rotation.x *= 0.8;
+        character.arms[0].rotation.x *= 0.8;
+        character.arms[1].rotation.x *= 0.8;
+
+        character.body.position.y = 1.55;
+    }
+}
+
+function updateAI(dt) {
+    for (const actor of aiActors) {
+        if (!actor.character.alive) continue;
+
+        moveAI(actor, dt);
+        animateAI(actor, dt);
+    }
+}
+
+/* =====================================
+   PART 2: PLAYER MOVEMENT
+===================================== */
+
+function updatePlayerMovement(dt) {
+    if (!player || !player.group) return;
+
+    const position = player.group.position;
+
+    const forward = input.forward;
+    const side = input.side;
+
+    let moveX =
+        Math.sin(cameraYaw) * forward +
+        Math.cos(cameraYaw) * side;
+
+    let moveZ =
+        Math.cos(cameraYaw) * forward -
+        Math.sin(cameraYaw) * side;
+
+    const magnitude = Math.sqrt(
+        moveX * moveX + moveZ * moveZ
+    );
+
+    if (magnitude > 1) {
+        moveX /= magnitude;
+        moveZ /= magnitude;
+    }
+
+    let speed = CONFIG.playerSpeed;
+
+    if (STATE.sliding) {
+        speed = CONFIG.slideSpeed;
+    }
+
+    const nextX = position.x + moveX * speed * dt;
+    const nextZ = position.z + moveZ * speed * dt;
+
+    if (canMove(nextX, position.z, 0.5)) {
+        position.x = nextX;
+    }
+
+    if (canMove(position.x, nextZ, 0.5)) {
+        position.z = nextZ;
+    }
+
+    if (Math.abs(moveX) + Math.abs(moveZ) > 0.05) {
+        const targetRotation = Math.atan2(moveX, moveZ);
+
+        let difference =
+            targetRotation - player.group.rotation.y;
+
+        while (difference > Math.PI) difference -= Math.PI * 2;
+        while (difference < -Math.PI) difference += Math.PI * 2;
+
+        player.group.rotation.y += difference * Math.min(1, dt * 10);
+
+        const phase = performance.now() * 0.012;
+
+        player.legs[0].rotation.x = Math.sin(phase) * 0.45;
+        player.legs[1].rotation.x = Math.sin(phase + Math.PI) * 0.45;
+
+        player.arms[0].rotation.x = Math.sin(phase + Math.PI) * 0.3;
+        player.arms[1].rotation.x = Math.sin(phase) * 0.3;
+    } else {
+        player.legs.forEach(leg => {
+            leg.rotation.x *= 0.8;
+        });
+
+        player.arms.forEach(arm => {
+            arm.rotation.x *= 0.8;
+        });
+    }
+
+    updateJump(dt);
+    updateSlide(dt);
+}
+
+function updateJump(dt) {
+    if (playerVelocityY !== 0 || input.jump) {
+        playerVelocityY -= CONFIG.gravity * dt;
+
+        player.group.position.y += playerVelocityY * dt;
+
+        if (player.group.position.y <= 0) {
+            player.group.position.y = 0;
+            playerVelocityY = 0;
+            STATE.jumping = false;
+        }
+    }
+}
+
+function jumpPlayer() {
+    if (!STATE.running) return;
+    if (STATE.jumping || STATE.sliding) return;
+
+    STATE.jumping = true;
+    playerVelocityY = CONFIG.jumpPower;
+}
+
+let slideTimer = 0;
+
+function slidePlayer() {
+    if (!STATE.running) return;
+    if (STATE.sliding || STATE.jumping) return;
+
+    STATE.sliding = true;
+    slideTimer = CONFIG.slideDuration;
+
+    player.body.scale.y = 0.65;
+    player.body.position.y = 1.2;
+
+    showNotice("슬라이딩!");
+}
+
+function updateSlide(dt) {
+    if (!STATE.sliding) return;
+
+    slideTimer -= dt;
+
+    if (slideTimer <= 0) {
+        STATE.sliding = false;
+
+        player.body.scale.y = 1;
+        player.body.position.y = 1.55;
+    }
+}
+
+/* =====================================
+   PART 2: CAMERA
+===================================== */
+
+function updateCamera() {
+    if (!player) return;
+
+    const playerPosition = player.group.position;
+
+    const eyeHeight = STATE.sliding ? 1.1 : 2.65;
+
+    camera.position.set(
+        playerPosition.x,
+        playerPosition.y + eyeHeight,
+        playerPosition.z
+    );
+
+    camera.rotation.order = "YXZ";
+
+    camera.rotation.y = cameraYaw;
+    camera.rotation.x = cameraPitch;
+
+    camera.rotation.z = 0;
+}
+
+/* =====================================
+   PART 2: MOBILE TOUCH
+===================================== */
+
+const joystickArea = $("joystickArea");
+const joyKnob = $("joyKnob");
+
+function setJoystickPosition(clientX, clientY) {
+    const rect = joystickArea.getBoundingClientRect();
+
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+
+    let dx = clientX - centerX;
+    let dy = clientY - centerY;
+
+    const maxRadius = CONFIG.joystickRadius;
+    const length = Math.sqrt(dx * dx + dy * dy);
+
+    if (length > maxRadius) {
+        dx = dx / length * maxRadius;
+        dy = dy / length * maxRadius;
+    }
+
+    joyKnob.style.left =
+        (rect.width / 2 - 26 + dx) + "px";
+
+    joyKnob.style.top =
+        (rect.height / 2 - 26 + dy) + "px";
+
+    joystick.x = dx / maxRadius;
+    joystick.y = dy / maxRadius;
+
+    input.side = joystick.x;
+    input.forward = -joystick.y;
+}
+
+function resetJoystick() {
+    joystick.active = false;
+    joystick.pointerId = null;
+
+    joystick.x = 0;
+    joystick.y = 0;
+
+    input.forward = 0;
+    input.side = 0;
+
+    joyKnob.style.left = "48px";
+    joyKnob.style.top = "auto";
+    joyKnob.style.bottom = "41px";
+}
+
+joystickArea.addEventListener("pointerdown", event => {
+    if (!STATE.running) return;
+
+    event.preventDefault();
+
+    joystick.active = true;
+    joystick.pointerId = event.pointerId;
+
+    joystickArea.setPointerCapture(event.pointerId);
+
+    setJoystickPosition(event.clientX, event.clientY);
+});
+
+joystickArea.addEventListener("pointermove", event => {
+    if (!joystick.active) return;
+    if (event.pointerId !== joystick.pointerId) return;
+
+    event.preventDefault();
+
+    setJoystickPosition(event.clientX, event.clientY);
+});
+
+joystickArea.addEventListener("pointerup", event => {
+    if (event.pointerId !== joystick.pointerId) return;
+    resetJoystick();
+});
+
+joystickArea.addEventListener("pointercancel", resetJoystick);
+
+/* ---------- CAMERA DRAG ---------- */
+
+let lookPointer = null;
+let lastLookX = 0;
+let lastLookY = 0;
+
+document.addEventListener("pointerdown", event => {
+    if (!STATE.running) return;
+
+    if (
+        event.target.closest(".actionButton") ||
+        event.target.closest("#joystickArea")
+    ) {
+        return;
+    }
+
+    lookPointer = event.pointerId;
+    lastLookX = event.clientX;
+    lastLookY = event.clientY;
+});
+
+document.addEventListener("pointermove", event => {
+    if (lookPointer !== event.pointerId) return;
+
+    const dx = event.clientX - lastLookX;
+    const dy = event.clientY - lastLookY;
+
+    lastLookX = event.clientX;
+    lastLookY = event.clientY;
+
+    cameraYaw -= dx * CONFIG.lookSensitivity;
+    cameraPitch -= dy * CONFIG.lookSensitivity;
+
+    cameraPitch = clamp(
+        cameraPitch,
+        -1.25,
+        1.25
+    );
+});
+
+document.addEventListener("pointerup", event => {
+    if (lookPointer === event.pointerId) {
+        lookPointer = null;
+    }
+});
+
+document.addEventListener("pointercancel", () => {
+    lookPointer = null;
+});
+
+/* ---------- BUTTON EVENTS ---------- */
+
+$("jumpButton").addEventListener("pointerdown", event => {
+    event.preventDefault();
+    jumpPlayer();
+});
+
+$("slideButton").addEventListener("pointerdown", event => {
+    event.preventDefault();
+    slidePlayer();
+});
+
+$("aimButton").addEventListener("pointerdown", event => {
+    event.preventDefault();
+
+    STATE.aiming = true;
+    camera.fov = 42;
+    camera.updateProjectionMatrix();
+});
+
+function stopAim() {
+    STATE.aiming = false;
+
+    if (camera) {
+        camera.fov = 75;
+        camera.updateProjectionMatrix();
+    }
+}
+
+$("aimButton").addEventListener("pointerup", stopAim);
+$("aimButton").addEventListener("pointercancel", stopAim);
+$("aimButton").addEventListener("pointerleave", stopAim);
+
+$("switchButton").addEventListener("pointerdown", event => {
+    event.preventDefault();
+
+    weaponIndex =
+        (weaponIndex + 1) % WEAPONS.length;
+
+    currentWeapon = WEAPONS[weaponIndex];
+
+    updateHUD();
+    showNotice(currentWeapon.name + " 선택");
+});
+
+$("utilityButton").addEventListener("pointerdown", event => {
+    event.preventDefault();
+    useUtility();
+});
+
+$("fireButton").addEventListener("pointerdown", event => {
+    event.preventDefault();
+
+    input.fire = true;
+    firePlayer();
+});
+
+$("fireButton").addEventListener("pointerup", () => {
+    input.fire = false;
+});
+
+$("fireButton").addEventListener("pointercancel", () => {
+    input.fire = false;
+});
+
+/* =====================================
+   PART 2: MODE AND START EVENTS
+===================================== */
+
+$("oneMode").addEventListener("click", () => {
+    STATE.mode = 1;
+
+    $("oneMode").classList.add("primary");
+    $("twoMode").classList.remove("primary");
+
+    showNotice("1 대 1 모드 선택");
+});
+
+$("twoMode").addEventListener("click", () => {
+    STATE.mode = 2;
+
+    $("twoMode").classList.add("primary");
+    $("oneMode").classList.remove("primary");
+
+    showNotice("2 대 2 모드 선택");
+});
+
+$("startButton").addEventListener("click", () => {
+    if (typeof THREE === "undefined") {
+        alert("3D 엔진을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.");
+        return;
+    }
+
+    if (!scene) {
+        startGame();
+        createTeams();
+    }
+});
+
+$("continueButton").addEventListener("click", nextRound);
+$("backButton").addEventListener("click", returnToMenu);/* =========================================
+   ARENA ZERO
+   PART 3: COMBAT / EQUIPMENT / EFFECTS
+========================================= */
+
+/* ---------- SOUND SYSTEM ---------- */
+
+let audioContext = null;
+
+function initializeAudio() {
+    if (!audioContext) {
+        const AudioClass =
+            window.AudioContext || window.webkitAudioContext;
+
+        if (AudioClass) {
+            audioContext = new AudioClass();
+        }
+    }
+
+    if (audioContext && audioContext.state === "suspended") {
+        audioContext.resume();
+    }
+}
+
+function playTone(frequency, duration, type = "sine", volume = 0.04) {
+    if (!audioContext) return;
+
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+
+    oscillator.type = type;
+    oscillator.frequency.setValueAtTime(
+        frequency,
+        audioContext.currentTime
+    );
+
+    gain.gain.setValueAtTime(
+        volume,
+        audioContext.currentTime
+    );
+
+    gain.gain.exponentialRampToValueAtTime(
+        0.001,
+        audioContext.currentTime + duration
+    );
+
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
+
+    oscillator.start();
+    oscillator.stop(audioContext.currentTime + duration);
+}
+
+function playFireSound() {
+    playTone(180, 0.12, "sawtooth", 0.035);
+    playTone(420, 0.08, "sine", 0.025);
+}
+
+function playImpactSound() {
+    playTone(110, 0.16, "triangle", 0.045);
+}
+
+function playJumpSound() {
+    playTone(280, 0.12, "sine", 0.025);
+}
+
+/* ---------- VISUAL EFFECTS ---------- */
+
+function createBeam(start, end, color = 0x65d9ff) {
+    const points = [
+        new THREE.Vector3(start.x, start.y, start.z),
+        new THREE.Vector3(end.x, end.y, end.z)
+    ];
+
+    const geometry = new THREE.BufferGeometry().setFromPoints(points);
+
+    const material = new THREE.LineBasicMaterial({
+        color,
+        transparent: true,
+        opacity: 0.95
+    });
+
+    const beam = new THREE.Line(geometry, material);
+
+    scene.add(beam);
+
+    effects.push({
+        object: beam,
+        life: 0.12,
+        maxLife: 0.12,
+        type: "beam"
+    });
+}
+
+function createImpactEffect(position, color = 0x65d9ff) {
+    const geometry = new THREE.SphereGeometry(0.25, 10, 10);
+
+    const material = new THREE.MeshBasicMaterial({
+        color,
+        transparent: true,
+        opacity: 0.9
+    });
+
+    const sphere = new THREE.Mesh(geometry, material);
+
+    sphere.position.copy(position);
+    scene.add(sphere);
+
+    effects.push({
+        object: sphere,
+        life: 0.28,
+        maxLife: 0.28,
+        type: "impact"
+    });
+}
+
+function createShieldEffect(character) {
+    const geometry = new THREE.SphereGeometry(1.5, 18, 18);
+
+    const material = new THREE.MeshBasicMaterial({
+        color: 0x55cfff,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.55
+    });
+
+    const shield = new THREE.Mesh(geometry, material);
+
+    shield.position.y = 1.45;
+    character.group.add(shield);
+
+    effects.push({
+        object: shield,
+        life: 2.5,
+        maxLife: 2.5,
+        type: "shield",
+        parent: character.group
+    });
+}
+
+function updateEffects(dt) {
+    for (let i = effects.length - 1; i >= 0; i--) {
+        const effect = effects[i];
+
+        effect.life -= dt;
+
+        const ratio = Math.max(
+            0,
+            effect.life / effect.maxLife
+        );
+
+        if (effect.type === "beam") {
+            effect.object.material.opacity = ratio;
+        }
+
+        if (effect.type === "impact") {
+            effect.object.scale.setScalar(1 + (1 - ratio) * 2);
+            effect.object.material.opacity = ratio;
+        }
+
+        if (effect.type === "shield") {
+            effect.object.material.opacity = ratio * 0.55;
+            effect.object.scale.setScalar(1 + (1 - ratio) * 0.2);
+        }
+
+        if (effect.life <= 0) {
+            if (effect.parent) {
+                effect.parent.remove(effect.object);
+            } else {
+                scene.remove(effect.object);
+            }
+
+            effect.object.geometry.dispose();
+
+            if (effect.object.material) {
+                effect.object.material.dispose();
+            }
+
+            effects.splice(i, 1);
+        }
+    }
+}
+
+/* ---------- TARGET HELPERS ---------- */
+
+function findActorFromObject(object) {
+    let current = object;
+
+    while (current) {
+        const actor = aiActors.find(
+            item => item.character.group === current
+        );
+
+        if (actor) return actor;
+
+        current = current.parent;
+    }
+
+    return null;
+}
+
+function getActorPosition(actor) {
+    return actor.character.group.position;
+}
+
+function getClosestTargetForRed(actor) {
+    let closest = null;
+    let closestDistance = Infinity;
+
+    if (player && player.alive) {
+        const d = distance2D(
+            actor.character.group.position,
+            player.group.position
+        );
+
+        closest = {
+            kind: "player",
+            object: player,
+            position: player.group.position,
+            distance: d
+        };
+
+        closestDistance = d;
+    }
+
+    for (const ally of aiActors) {
+        if (ally.team !== "blue") continue;
+        if (!ally.character.alive) continue;
+
+        const d = distance2D(
+            actor.character.group.position,
+            ally.character.group.position
+        );
+
+        if (d < closestDistance) {
+            closestDistance = d;
+
+            closest = {
+                kind: "ai",
+                object: ally,
+                position: ally.character.group.position,
+                distance: d
+            };
+        }
+    }
+
+    return closest;
+}
+
+function getClosestEnemyForBlue(actor) {
+    let closest = null;
+    let closestDistance = Infinity;
+
+    for (const enemy of aiActors) {
+        if (enemy.team !== "red") continue;
+        if (!enemy.character.alive) continue;
+
+        const d = distance2D(
+            actor.character.group.position,
+            enemy.character.group.position
+        );
+
+        if (d < closestDistance) {
+            closestDistance = d;
+            closest = enemy;
+        }
+    }
+
+    return closest;
+}
+
+/* ---------- LINE OF SIGHT ---------- */
+
+const sightRaycaster = new THREE.Raycaster();
+
+function hasClearSight(start, end) {
+    const origin = new THREE.Vector3(
+        start.x,
+        start.y + 1.5,
+        start.z
+    );
+
+    const destination = new THREE.Vector3(
+        end.x,
+        end.y + 1.3,
+        end.z
+    );
+
+    const direction = new THREE.Vector3()
+        .subVectors(destination, origin);
+
+    const distance = direction.length();
+
+    if (distance <= 0.1) return true;
+
+    direction.normalize();
+
+    sightRaycaster.set(origin, direction);
+
+    const solidMeshes = obstacles
+        .map(item => item.mesh)
+        .filter(Boolean);
+
+    const hits = sightRaycaster.intersectObjects(
+        solidMeshes,
+        true
+    );
+
+    if (hits.length > 0 && hits[0].distance < distance - 0.8) {
+        return false;
+    }
+
+    return true;
+}
+
+/* =========================================
+   PLAYER ENERGY EQUIPMENT
+========================================= */
+
+function firePlayer() {
+    if (!STATE.running || !player || !player.alive) return;
+
+    if (fireCooldown > 0) return;
+
+    if (currentWeapon.energy <= 0) {
+        showNotice("에너지가 부족합니다.");
+        return;
+    }
+
+    currentWeapon.energy--;
+
+    fireCooldown = currentWeapon.delay;
+
+    initializeAudio();
+    playFireSound();
+
+    updateHUD();
+
+    const origin = camera.position.clone();
+
+    const direction = new THREE.Vector3();
+
+    camera.getWorldDirection(direction);
+
+    const raycaster = new THREE.Raycaster(
+        origin,
+        direction,
+        0,
+        currentWeapon.range
+    );
+
+    const targets = [];
+
+    for (const actor of aiActors) {
+        if (!actor.character.alive) continue;
+        if (actor.team !== "red") continue;
+
+        targets.push(actor.character.group);
+    }
+
+    const solidMeshes = obstacles
+        .map(item => item.mesh)
+        .filter(Boolean);
+
+    const allTargets = [
+        ...solidMeshes,
+        ...targets
+    ];
+
+    const hits = raycaster.intersectObjects(
+        allTargets,
+        true
+    );
+
+    const beamEnd = origin.clone().add(
+        direction.clone().multiplyScalar(currentWeapon.range)
+    );
+
+    if (hits.length > 0) {
+        const hit = hits[0];
+
+        beamEnd.copy(hit.point);
+
+        const actor = findActorFromObject(hit.object);
+
+        if (actor && actor.team === "red") {
+            damageAI(actor, currentWeapon.damage);
+
+            createImpactEffect(
+                hit.point,
+                currentWeapon.color
+            );
+        } else {
+            createImpactEffect(
+                hit.point,
+                0x9bb5ca
+            );
+        }
+    }
+
+    createBeam(
+        origin,
+        beamEnd,
+        currentWeapon.color
+    );
+}
+
+function reloadEnergy() {
+    for (const weapon of WEAPONS) {
+        weapon.energy = weapon.maxEnergy;
+    }
+
+    currentWeapon = WEAPONS[weaponIndex];
+
+    updateHUD();
+}
+
+/* ---------- DAMAGE SYSTEM ---------- */
+
+function damageAI(actor, amount) {
+    if (!actor || !actor.character.alive) return;
+
+    actor.character.health -= amount;
+
+    playImpactSound();
+
+    if (actor.character.health <= 0) {
+        actor.character.health = 0;
+        actor.character.alive = false;
+
+        actor.character.group.visible = false;
+
+        showNotice("상대 AI가 전투에서 이탈했습니다.");
+
+        checkTeamVictory();
+    }
+}
+
+let shieldActive = false;
+let shieldCooldown = 0;
+
+function damagePlayer(amount) {
+    if (!STATE.running || !player || !player.alive) return;
+
+    if (shieldActive) {
+        amount *= 0.4;
+    }
+
+    STATE.health = Math.max(0, STATE.health - amount);
+    player.health = STATE.health;
+
+    updateHUD();
+
+    if (STATE.health <= 0) {
+        player.alive = false;
+        player.group.visible = false;
+
+        showNotice("플레이어 전투 불능");
+
+        checkTeamVictory();
+    }
+}
+
+function damageAlly(actor, amount) {
+    if (!actor || !actor.character.alive) return;
+
+    actor.character.health -= amount;
+
+    if (actor.character.health <= 0) {
+        actor.character.health = 0;
+        actor.character.alive = false;
+        actor.character.group.visible = false;
+
+        showNotice("아군이 전투에서 이탈했습니다.");
+
+        checkTeamVictory();
+    }
+}
+
+/* ---------- UTILITY ---------- */
+
+function useUtility() {
+    if (!STATE.running || !player || !player.alive) return;
+
+    if (shieldCooldown > 0) {
+        showNotice("방어 장치가 재충전 중입니다.");
+        return;
+    }
+
+    shieldActive = true;
+    shieldCooldown = 8;
+
+    createShieldEffect(player);
+
+    showNotice("에너지 방어막 활성화!");
+
+    playTone(600, 0.3, "sine", 0.04);
+
+    setTimeout(() => {
+        shieldActive = false;
+    }, 2500);
+}
+
+/* =========================================
+   AI COMBAT
+========================================= */
+
+function getAICombatTarget(actor) {
+    if (actor.team === "red") {
+        return getClosestTargetForRed(actor);
+    }
+
+    const enemy = getClosestEnemyForBlue(actor);
+
+    if (!enemy) return null;
+
+    return {
+        kind: "ai",
+        object: enemy,
+        position: enemy.character.group.position,
+        distance: distance2D(
+            actor.character.group.position,
+            enemy.character.group.position
+        )
+    };
+}
+
+function updateAICombat(actor, dt) {
+    if (!actor.character.alive) return;
+
+    actor.attackTimer -= dt;
+
+    if (actor.attackTimer > 0) return;
+
+    const target = getAICombatTarget(actor);
+
+    if (!target) return;
+
+    const position = actor.character.group.position;
+
+    const distance = distance2D(
+        position,
+        target.position
+    );
+
+    if (distance > 24) return;
+
+    if (!hasClearSight(position, target.position)) return;
+
+    actor.attackTimer = actor.team === "red" ? 1.25 : 1.5;
+
+    const start = new THREE.Vector3(
+        position.x,
+        position.y + 1.7,
+        position.z
+    );
+
+    const end = new THREE.Vector3(
+        target.position.x,
+        target.position.y + 1.3,
+        target.position.z
+    );
+
+    createBeam(
+        start,
+        end,
+        actor.team === "red" ? 0xff7777 : 0x75baff
+    );
+
+    if (target.kind === "player") {
+        damagePlayer(7);
+    } else if (target.kind === "ai") {
+        if (actor.team === "red") {
+            damageAlly(target.object, 7);
+        } else {
+            damageAI(target.object, 7);
+        }
+    }
+}
+
+/* =========================================
+   TEAM VICTORY
+========================================= */
+
+function countAliveTeam(team) {
+    let count = 0;
+
+    if (team === "blue" && player && player.alive) {
+        count++;
+    }
+
+    for (const actor of aiActors) {
+        if (
+            actor.team === team &&
+            actor.character.alive
+        ) {
+            count++;
+        }
+    }
+
+    return count;
+}
+
+function checkTeamVictory() {
+    if (!STATE.running) return;
+
+    const blueAlive = countAliveTeam("blue");
+    const redAlive = countAliveTeam("red");
+
+    if (redAlive <= 0) {
+        endRound(true);
+        return;
+    }
+
+    if (blueAlive <= 0) {
+        endRound(false);
+    }
+}
+
+/* =========================================
+   ROUND TIMER
+========================================= */
+
+function updateRoundTimer(dt) {
+    if (!STATE.running) return;
+
+    STATE.time -= dt;
+
+    if (STATE.time <= 0) {
+        STATE.time = 0;
+
+        const blueAlive = countAliveTeam("blue");
+        const redAlive = countAliveTeam("red");
+
+        endRound(blueAlive >= redAlive);
+        return;
+    }
+
+    const totalSeconds = Math.ceil(STATE.time);
+
+    const minutes = Math.floor(totalSeconds / 60);
+    const seconds = totalSeconds % 60;
+
+    $("timerText").textContent =
+        String(minutes).padStart(2, "0") +
+        ":" +
+        String(seconds).padStart(2, "0");
+}
+
+/* =========================================
+   AI UPDATE CONNECTION
+========================================= */
+
+const originalUpdateAI = updateAI;
+
+updateAI = function(dt) {
+    originalUpdateAI(dt);
+
+    for (const actor of aiActors) {
+        updateAICombat(actor, dt);
+    }
 };
-$("defend").onclick=useDefense;
-$("utility").onclick=useUtility;
 
-const joy=$("joy"),stick=$("stick");
-let joyPointer=null;
-joy.addEventListener("pointerdown",e=>{
- joyPointer=e.pointerId;joy.setPointerCapture(e.pointerId);moveJoy(e);
-});
-joy.addEventListener("pointermove",e=>{
- if(e.pointerId===joyPointer)moveJoy(e);
-});
-function moveJoy(e){
- const r=joy.getBoundingClientRect();
- let x=e.clientX-(r.left+r.width/2);
- let y=e.clientY-(r.top+r.height/2);
- const max=38,len=Math.hypot(x,y);
- if(len>max){x=x/len*max;y=y/len*max;}
- joyX=x/max;joyY=y/max;
- stick.style.transform=`translate(${x}px,${y}px)`;
+/* =========================================
+   ROUND RESET
+========================================= */
+
+const originalNextRound = nextRound;
+
+nextRound = function() {
+    originalNextRound();
+
+    if (!STATE.running) return;
+
+    player.alive = true;
+    player.health = CONFIG.maxHealth;
+    player.group.visible = true;
+
+    STATE.health = CONFIG.maxHealth;
+
+    shieldActive = false;
+    shieldCooldown = 0;
+
+    fireCooldown = 0;
+    reloadEnergy();
+
+    updateHUD();
+};
+
+/* =========================================
+   START GAME CONNECTION
+========================================= */
+
+const originalStartGame = startGame;
+
+startGame = function() {
+    initializeAudio();
+
+    originalStartGame();
+
+    player.alive = true;
+    player.health = CONFIG.maxHealth;
+
+    shieldActive = false;
+    shieldCooldown = 0;
+
+    fireCooldown = 0;
+
+    reloadEnergy();
+
+    createTeams();
+
+    updateHUD();
+};
+
+/* =========================================
+   MAIN UPDATE
+========================================= */
+
+function updateGame(dt) {
+    if (!STATE.running) return;
+
+    fireCooldown = Math.max(0, fireCooldown);
+    fireCooldown -= dt;
+
+    shieldCooldown = Math.max(
+        0,
+        shieldCooldown - dt
+    );
+
+    updateRoundTimer(dt);
+
+    if (!STATE.running) return;
+
+    if (player && player.alive) {
+        updatePlayerMovement(dt);
+    }
+
+    updateAI(dt);
+    updateEffects(dt);
+
+    updateCamera();
+
+    checkTeamVictory();
 }
-function stopJoy(){
- joyPointer=null;joyX=0;joyY=0;stick.style.transform="";
+
+/* =========================================
+   MAIN ANIMATION LOOP
+========================================= */
+
+function animate() {
+    requestAnimationFrame(animate);
+
+    if (!renderer || !scene || !camera) return;
+
+    const dt = Math.min(
+        clock.getDelta(),
+        0.04
+    );
+
+    if (STATE.running) {
+        updateGame(dt);
+    }
+
+    renderer.render(scene, camera);
 }
-joy.addEventListener("pointerup",stopJoy);
-joy.addEventListener("pointercancel",stopJoy);
 
-let lookPointer=null,lastX=0,lastY=0;
-document.addEventListener("pointerdown",e=>{
- if(!$("controls").contains(e.target)&&running){
-  lookPointer=e.pointerId;lastX=e.clientX;lastY=e.clientY;
- }
-});
-document.addEventListener("pointermove",e=>{
- if(e.pointerId!==lookPointer)return;
- const dx=e.clientX-lastX,dy=e.clientY-lastY;
- lastX=e.clientX;lastY=e.clientY;
- yaw-=dx*.004;pitch-=dy*.004;
- pitch=Math.max(-1.35,Math.min(1.35,pitch));
-});
-document.addEventListener("pointerup",()=>lookPointer=null);
-document.addEventListener("pointercancel",()=>lookPointer=null);
+/* =========================================
+   MENU / RESTART CLEANUP
+========================================= */
 
-document.addEventListener("keydown",e=>{
- keys[e.key.toLowerCase()]=true;
- if(e.code==="Space"&&player&&player.group.position.y<=.01)verticalSpeed=7;
- if(e.key.toLowerCase()==="f")useDefense();
- if(e.key.toLowerCase()==="g")useUtility();
-});
-document.addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
+const originalReturnToMenu = returnToMenu;
 
-window.addEventListener("resize",()=>{
- if(!camera||!renderer)return;
- camera.aspect=innerWidth/innerHeight;
- camera.updateProjectionMatrix();
- renderer.setSize(innerWidth,innerHeight);
+returnToMenu = function() {
+    originalReturnToMenu();
+
+    if (renderer) {
+        renderer.dispose();
+
+        if (renderer.domElement.parentNode) {
+            renderer.domElement.parentNode.removeChild(
+                renderer.domElement
+            );
+        }
+    }
+
+    if (scene) {
+        scene.traverse(object => {
+            if (object.geometry) {
+                object.geometry.dispose();
+            }
+
+            if (object.material) {
+                const materials = Array.isArray(object.material)
+                    ? object.material
+                    : [object.material];
+
+                materials.forEach(material => {
+                    material.dispose();
+                });
+            }
+        });
+    }
+
+    scene = null;
+    camera = null;
+    renderer = null;
+    player = null;
+
+    aiActors = [];
+    effects = [];
+
+    animationStarted = false;
+
+    STATE.health = CONFIG.maxHealth;
+    STATE.time = CONFIG.roundDuration;
+
+    resetJoystick();
+};
+
+/* =========================================
+   FINAL INPUT SAFETY
+========================================= */
+
+window.addEventListener("blur", () => {
+    resetJoystick();
+
+    input.fire = false;
+    lookPointer = null;
+
+    stopAim();
 });
+
+document.addEventListener("contextmenu", event => {
+    event.preventDefault();
+});
+
+/* =========================================
+   END OF ARENA ZERO
+========================================= */
+
 </script>
 </body>
 </html>
