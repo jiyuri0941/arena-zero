@@ -2,1284 +2,622 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>ARENA ZERO</title>
+
 <style>
 *{box-sizing:border-box;touch-action:none}
-body{margin:0;overflow:hidden;background:#101820;color:white;font-family:Arial,sans-serif}
+body{margin:0;overflow:hidden;background:#101827;font-family:Arial,sans-serif;color:white}
 canvas{display:block}
-button{color:white;background:#26394ddd;border:2px solid #ffffff77;font-weight:bold}
-#menu,#result{
- position:absolute;inset:0;z-index:10;
- display:flex;flex-direction:column;align-items:center;justify-content:center;
- background:linear-gradient(140deg,#101923,#34495a);
-}
-#menu h1{font-size:42px;letter-spacing:5px;margin:8px}
-#menu p{color:#cbd5df}
-.menuBtn{border-radius:12px;padding:13px 30px;margin:7px;font-size:18px}
-.selected{background:#2879bd!important;border-color:#fff}
-#hud{display:none;position:absolute;inset:0;pointer-events:none}
-#health{position:absolute;top:12px;left:14px;font-size:18px}
-#round{position:absolute;top:12px;right:14px;font-size:18px}
-#score{position:absolute;top:38px;right:14px;font-size:14px}
-#crosshair{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:25px}
-#message{position:absolute;top:40%;width:100%;text-align:center;font-size:30px;font-weight:bold}
-#stick{
- position:absolute;left:28px;bottom:28px;width:125px;height:125px;
- border-radius:50%;border:2px solid #ffffff88;background:#ffffff20;
- pointer-events:auto;
-}
-#knob{
- position:absolute;left:38px;top:38px;width:45px;height:45px;
- border-radius:50%;background:#ffffffbb;
-}
-.btn{
- position:absolute;width:65px;height:65px;border-radius:50%;
- pointer-events:auto;font-size:12px;
-}
-#fire{right:25px;bottom:55px;width:82px;height:82px;background:#a33}
-#jump{right:125px;bottom:35px}
-#slide{right:205px;bottom:30px}
-#aim{right:125px;bottom:125px}
-#utility{right:205px;bottom:120px;background:#7952a8}
-#shield{right:25px;bottom:155px}
-#equipment{
- position:absolute;left:50%;bottom:12px;transform:translateX(-50%);
- display:flex;gap:7px;pointer-events:auto
-}
-#equipment button{
- width:67px;height:43px;border-radius:10px;font-size:11px
-}
-#result{display:none}
-#result h2{font-size:34px}
+button{color:white;border:1px solid #ffffff66;background:#17243bd9;border-radius:14px;font-weight:bold}
+#hud{position:absolute;inset:0;pointer-events:none}
+#health{position:absolute;top:14px;left:14px;background:#15233bdc;padding:12px 18px;border-radius:14px;font-size:22px;font-weight:bold}
+#score{position:absolute;top:16px;right:18px;background:#15233bdc;padding:12px 18px;border-radius:12px}
+#crosshair{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:30px;text-shadow:0 0 8px white}
+#slots{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:8px;pointer-events:auto}
+.slot{width:76px;height:76px;font-size:13px;background:#182b4eea;border:2px solid #8297bd}
+.slot.active{border:3px solid #42c8ff;box-shadow:0 0 16px #42c8ff}
+#controls{position:absolute;inset:0;pointer-events:none}
+#stick{position:absolute;bottom:32px;left:25px;width:145px;height:145px;border:2px solid #ffffff77;border-radius:50%;background:#ffffff15;pointer-events:auto}
+#knob{position:absolute;width:60px;height:60px;left:40px;top:40px;border-radius:50%;background:#dceaffaa;border:2px solid white}
+.action{position:absolute;width:76px;height:76px;border-radius:50%;pointer-events:auto;background:#172947bb;font-size:13px}
+#fire{right:20px;bottom:40px;width:92px;height:92px;background:#a72d45dd}
+#jump{right:125px;bottom:45px}
+#slide{right:215px;bottom:35px}
+#aim{right:24px;bottom:150px}
+#shield{right:115px;bottom:150px}
+#utility{right:24px;bottom:250px;background:#6237b8}
+#menu{position:absolute;inset:0;background:linear-gradient(#10213bdc,#101827ee);display:flex;align-items:center;justify-content:center;pointer-events:auto}
+.panel{width:min(92%,650px);padding:24px;background:#132440f5;border:1px solid #83bfff88;border-radius:22px;text-align:center;box-shadow:0 0 40px #2469aa55}
+h1{font-size:38px;margin:5px;color:#8fd8ff;letter-spacing:3px}
+.cards{display:flex;gap:10px;margin:20px 0}
+.card{flex:1;min-width:0;padding:15px 5px;border:2px solid #627fa9;border-radius:14px;background:#1a2c49}
+.card.selected{border-color:#42d5ff;box-shadow:0 0 15px #42d5ff}
+.card .icon{font-size:38px}
+.card h3{margin:8px 0}
+#start{padding:14px 32px;background:#167bc0;font-size:18px;border:0}
+#mode{padding:10px;border-radius:10px;background:#203957;color:white}
+#notice{position:absolute;top:44%;width:100%;text-align:center;font-size:34px;font-weight:bold;text-shadow:0 3px 8px black;pointer-events:none}
+#help{font-size:12px;color:#bdcce0;line-height:1.6}
 @media(orientation:portrait){
- #menu:after{
-  content:"화면을 가로로 돌려 플레이해 주세요.";
-  position:absolute;bottom:20px;color:#ddd
- }
+#menu:after{content:"화면을 가로로 돌려주세요";position:absolute;bottom:10px}
 }
 </style>
 </head>
+
 <body>
-
-<div id="menu">
- <h1>ARENA ZERO</h1>
- <p>3D MOBILE ARENA</p>
- <button class="menuBtn selected" id="mode1">1 대 1</button>
- <button class="menuBtn" id="mode2">2 대 2</button>
- <button class="menuBtn" id="start">경기 시작</button>
- <p>가로 화면 플레이 권장</p>
-</div>
-
 <div id="hud">
- <div id="health">체력 100</div>
- <div id="round">ROUND 1 / 5</div>
- <div id="score">BLUE 0 : 0 RED</div>
+ <div id="health">❤️ 체력: <span id="hp">300</span></div>
+ <div id="score">BLUE <span id="blue">0</span> : <span id="red">0</span> RED</div>
  <div id="crosshair">+</div>
- <div id="message"></div>
-
- <div id="stick"><div id="knob"></div></div>
-
- <button class="btn" id="fire">공격</button>
- <button class="btn" id="jump">점프</button>
- <button class="btn" id="slide">슬라이딩</button>
- <button class="btn" id="aim">조준</button>
- <button class="btn" id="utility">유틸</button>
- <button class="btn" id="shield">방패</button>
-
- <div id="equipment">
-  <button id="primary">주무기</button>
-  <button id="defense">방패</button>
-  <button id="special">유틸리티</button>
+ <div id="notice"></div>
+ <div id="slots">
+  <button class="slot active" data-slot="0">①<br>펄스 블래스터</button>
+  <button class="slot" data-slot="1">②<br>점프 런처</button>
+  <button class="slot" data-slot="2">③<br>방어막</button>
  </div>
 </div>
 
-<div id="result">
- <h2 id="resultTitle">경기 종료</h2>
- <p id="resultScore"></p>
- <button class="menuBtn" id="retry">재도전</button>
- <button class="menuBtn" id="back">메뉴로</button>
+<div id="controls">
+ <div id="stick"><div id="knob"></div></div>
+ <button class="action" id="fire">공격</button>
+ <button class="action" id="jump">점프</button>
+ <button class="action" id="slide">슬라이딩</button>
+ <button class="action" id="aim">조준</button>
+ <button class="action" id="shield">방어</button>
+ <button class="action" id="utility">에너지 점프</button>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script>
-"use strict";
+<div id="menu">
+ <div class="panel">
+  <h1>ARENA ZERO</h1>
+  <p>3D FIRST PERSON ARENA</p>
+  <h2 id="menuTitle">라운드 1 - 장비 선택</h2>
+  <p>사용할 장비 3개를 선택하세요.</p>
+  <div class="cards">
+   <div class="card selected" data-weapon="0">
+    <div class="icon">🔷</div><h3>펄스</h3><small>에너지 공격</small>
+   </div>
+   <div class="card selected" data-weapon="1">
+    <div class="icon">🚀</div><h3>점프 런처</h3><small>상승 에너지</small>
+   </div>
+   <div class="card selected" data-weapon="2">
+    <div class="icon">🛡️</div><h3>방패</h3><small>에너지 방어</small>
+   </div>
+  </div>
+  <select id="mode">
+   <option value="1">1 대 1</option>
+   <option value="2">2 대 2</option>
+  </select>
+  <p id="help">
+   모바일: 왼쪽 조이스틱 이동 / 화면 드래그 시점 회전<br>
+   오른쪽 버튼으로 공격, 점프, 슬라이딩, 방어
+  </p>
+  <br>
+  <button id="start">전투 시작</button>
+ </div>
+</div>
 
-/* =========================================
-   1. 기본 설정
-========================================= */
+<script type="module">
+import * as THREE from
+'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
 let scene,camera,renderer,clock;
-let player=null;
-let actors=[];
-let obstacles=[];
-let effects=[];
-let running=false;
-let gameStarted=false;
-let gameEnded=false;
-
+let player,weaponModel;
+let enemies=[],allies=[],obstacles=[];
+let hp=300,blueWins=0,redWins=0,round=1;
+let running=false,roundEnded=false;
+let selected=0,shielding=false,sliding=false;
+let velocityY=0,onGround=true;
+let yaw=0,pitch=0;
+let joyX=0,joyY=0;
+let keys={};
+let lastFire=0,lastAI=0;
 let mode=1;
-let round=1;
-let blueWins=0;
-let redWins=0;
-
-let health=100;
-let weapon="primary";
-let shieldActive=false;
-let aiming=false;
-
-let yaw=0;
-let pitch=0;
-
-let jumpVelocity=0;
-let sliding=false;
-let slideTimer=0;
-let blastCooldown=0;
-let fireCooldown=0;
-
-let stickX=0;
-let stickY=0;
-let stickPointer=null;
-
-let lookPointer=null;
-let lastLookX=0;
-let lastLookY=0;
-
-let roundTimer=100;
-let animationStarted=false;
-
+let aim=false;
+let projectiles=[];
+let selectedWeapons=[0,1,2];
 const raycaster=new THREE.Raycaster();
-const keys={};
 
-const material={
- ground:new THREE.MeshStandardMaterial({color:0x58636c}),
- wall:new THREE.MeshStandardMaterial({color:0x677887}),
- box:new THREE.MeshStandardMaterial({color:0x987654}),
- blue:new THREE.MeshStandardMaterial({color:0x287ed1}),
- red:new THREE.MeshStandardMaterial({color:0xd94c4c}),
- white:new THREE.MeshStandardMaterial({color:0xe4e7e9}),
- black:new THREE.MeshStandardMaterial({color:0x252b31}),
- energy:new THREE.MeshBasicMaterial({color:0x64dfff})
-};
+const $=id=>document.getElementById(id);
 
-function random(min,max){
- return min+Math.random()*(max-min);
+function makeMat(color,rough=.8){
+ return new THREE.MeshStandardMaterial({color,roughness:rough});
 }
 
-function clamp(v,min,max){
- return Math.max(min,Math.min(max,v));
-}
-
-/* =========================================
-   2. 3D 맵
-========================================= */
-
-function addBox(x,y,z,w,h,d,mat,solid=true){
- const mesh=new THREE.Mesh(
-  new THREE.BoxGeometry(w,h,d),mat
+function box(x,y,z,w,h,d,color){
+ const m=new THREE.Mesh(
+  new THREE.BoxGeometry(w,h,d),makeMat(color)
  );
- mesh.position.set(x,y+h/2,z);
- mesh.castShadow=true;
- mesh.receiveShadow=true;
- scene.add(mesh);
-
- if(solid){
-  obstacles.push({x,z,w,d,mesh});
- }
- return mesh;
+ m.position.set(x,y,z);
+ m.castShadow=true;m.receiveShadow=true;
+ scene.add(m);
+ return m;
 }
 
-function buildMap(){
- scene.background=new THREE.Color(0x9bb7c9);
- scene.fog=new THREE.Fog(0x9bb7c9,65,125);
-
- const hemi=new THREE.HemisphereLight(0xffffff,0x52616e,2);
- scene.add(hemi);
-
- const sun=new THREE.DirectionalLight(0xffffff,1.5);
- sun.position.set(20,40,20);
- scene.add(sun);
-
- const floor=new THREE.Mesh(
-  new THREE.PlaneGeometry(100,100),
-  material.ground
- );
- floor.rotation.x=-Math.PI/2;
- scene.add(floor);
-
- // 맵 외곽
- addBox(0,0,-50,100,8,2,material.wall);
- addBox(0,0,50,100,8,2,material.wall);
- addBox(-50,0,0,2,8,100,material.wall);
- addBox(50,0,0,2,8,100,material.wall);
-
- // 건물
- addBox(-23,0,-19,13,8,12,material.wall);
- addBox(23,0,-19,13,8,12,material.wall);
- addBox(-23,0,21,13,8,12,material.wall);
- addBox(23,0,21,13,8,12,material.wall);
-
- // 중앙 엄폐물
- addBox(0,0,-13,8,3,3,material.box);
- addBox(-13,0,0,3,3,8,material.box);
- addBox(13,0,0,3,3,8,material.box);
- addBox(0,0,14,8,3,3,material.box);
-
- // 작은 상자
- for(let i=0;i<12;i++){
-  let x=random(-35,35);
-  let z=random(-35,35);
-
-  if(Math.abs(x)<17&&Math.abs(z)<17)continue;
-
-  addBox(x,0,z,3,2,3,material.box);
- }
-}
-
-/* =========================================
-   3. 충돌 판정
-========================================= */
-
-function collides(x,z,radius=0.65){
- for(const o of obstacles){
-  const cx=clamp(x,o.x-o.w/2,o.x+o.w/2);
-  const cz=clamp(z,o.z-o.d/2,o.z+o.d/2);
-
-  if((x-cx)**2+(z-cz)**2<radius*radius){
-   return true;
-  }
- }
- return false;
-}
-
-function moveEntity(entity,dx,dz){
- const p=entity.group.position;
-
- if(!collides(p.x+dx,p.z)){
-  p.x+=dx;
- }
-
- if(!collides(p.x,p.z+dz)){
-  p.z+=dz;
- }
-}
-
-/* =========================================
-   4. 캐릭터 생성
-========================================= */
-
-function createCharacter(team,x,z){
- const group=new THREE.Group();
- const bodyMat=team==="blue"?material.blue:material.red;
-
- const torso=new THREE.Mesh(
-  new THREE.BoxGeometry(0.9,1.15,0.5),
-  bodyMat
- );
- torso.position.y=1.35;
- group.add(torso);
-
- const head=new THREE.Mesh(
-  new THREE.BoxGeometry(0.62,0.62,0.62),
-  material.white
- );
- head.position.y=2.22;
- group.add(head);
-
- const legs=[];
- const arms=[];
-
- for(const side of [-1,1]){
-  const leg=new THREE.Mesh(
-   new THREE.BoxGeometry(0.32,0.85,0.35),
-   material.black
-  );
-  leg.position.set(side*0.23,0.43,0);
-  group.add(leg);
-  legs.push(leg);
-
-  const arm=new THREE.Mesh(
-   new THREE.BoxGeometry(0.27,0.85,0.3),
-   bodyMat
-  );
-  arm.position.set(side*0.6,1.4,0);
-  group.add(arm);
-  arms.push(arm);
- }
-
- group.position.set(x,0,z);
- scene.add(group);
-
- return {
-  group,team,
-  health:100,
-  alive:true,
-  legs,arms,torso,head,
-  walkPhase:random(0,5),
-  attackCooldown:random(0,1),
-  behavior:"walk",
-  behaviorTimer:0,
-  strafe:Math.random()<0.5?-1:1,
-  jumpCooldown:random(1,4),
-  slideCooldown:random(2,5),
-  isPlayer:false
- };
-}
-
-/* =========================================
-   5. 플레이어 초기화
-========================================= */
-
-function createPlayer(){
- player=createCharacter("blue",0,36);
- player.isPlayer=true;
-
- player.group.visible=false;
- player.alive=true;
- player.health=100;
-
- health=100;
- jumpVelocity=0;
- sliding=false;
- shieldActive=false;
- aiming=false;
-
- yaw=0;
- pitch=0;
-
- blastCooldown=0;
- fireCooldown=0;
-
- updateHUD();
-}
-
-/* =========================================
-   6. 라운드 시스템
-========================================= */
-
-function clearActors(){
- for(const a of actors){
-  scene.remove(a.group);
- }
- actors=[];
-}
-
-function startRound(){
- gameEnded=false;
- running=true;
-
- clearActors();
-
- if(!player){
-  createPlayer();
- }
-
- player.group.position.set(0,0,36);
- player.alive=true;
- player.health=100;
-
- health=100;
- jumpVelocity=0;
- sliding=false;
- shieldActive=false;
-
- roundTimer=100;
-
- // 적 생성
- const enemyCount=mode===1?1:2;
-
- for(let i=0;i<enemyCount;i++){
-  const x=(i-(enemyCount-1)/2)*10;
-  const enemy=createCharacter("red",x,-36);
-  actors.push(enemy);
- }
-
- // 2대2 아군 생성
- if(mode===2){
-  const ally=createCharacter("blue",-10,29);
-  actors.push(ally);
- }
-
- updateHUD();
- document.getElementById("message").textContent="";
-}
-
-function startMatch(){
- if(renderer){
-  renderer.dispose();
-  renderer.domElement.remove();
-  renderer=null;
- }
-
+function init(){
  scene=new THREE.Scene();
- obstacles=[];
- actors=[];
- effects=[];
+ scene.background=new THREE.Color(0x8fc9ff);
+ scene.fog=new THREE.Fog(0x8fc9ff,65,180);
 
- blueWins=0;
- redWins=0;
- round=1;
- gameEnded=false;
+ camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,250);
+ camera.position.set(0,1.7,24);
 
- camera=new THREE.PerspectiveCamera(
-  75,innerWidth/innerHeight,0.1,150
- );
-
- camera.rotation.order="YXZ";
-
- renderer=new THREE.WebGLRenderer({
-  antialias:false,
-  powerPreference:"high-performance"
- });
-
- renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+ renderer=new THREE.WebGLRenderer({antialias:true});
  renderer.setSize(innerWidth,innerHeight);
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+ renderer.shadowMap.enabled=true;
+ renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ renderer.outputColorSpace=THREE.SRGBColorSpace;
  document.body.appendChild(renderer.domElement);
 
  clock=new THREE.Clock();
 
- buildMap();
+ scene.add(new THREE.HemisphereLight(0xffffff,0x53617c,2));
+ const sun=new THREE.DirectionalLight(0xffffff,2.2);
+ sun.position.set(-25,45,25);
+ sun.castShadow=true;
+ sun.shadow.mapSize.set(1024,1024);
+ scene.add(sun);
+
+ createMap();
  createPlayer();
+ createWeaponView();
 
- document.getElementById("menu").style.display="none";
- document.getElementById("result").style.display="none";
- document.getElementById("hud").style.display="block";
+ window.addEventListener('resize',resize);
+}
 
- gameStarted=true;
- startRound();
+function createMap(){
+ const floor=box(0,-.5,0,100,1,100,0x9caec5);
+ floor.receiveShadow=true;
 
- if(!animationStarted){
-  animationStarted=true;
-  animate();
+ // 경기장 외벽
+ box(0,7,-49,100,14,2,0x8296b0);
+ box(0,7,49,100,14,2,0x8296b0);
+ box(-49,7,0,2,14,100,0x8296b0);
+ box(49,7,0,2,14,100,0x8296b0);
+
+ // 중앙 구조물과 엄폐물
+ box(0,2,-18,14,4,5,0x788ba5);
+ box(-15,1,-8,7,2,5,0x9babc0);
+ box(15,1,-8,7,2,5,0x9babc0);
+ box(-12,1,13,8,2,5,0x7c91ab);
+ box(13,1,13,8,2,5,0x7c91ab);
+
+ // 높은 구조물
+ box(-25,5,-25,9,10,9,0x859bb8);
+ box(25,5,-25,9,10,9,0x859bb8);
+ box(-25,5,25,9,10,9,0x859bb8);
+ box(25,5,25,9,10,9,0x859bb8);
+
+ // 상자 엄폐물
+ for(let i=0;i<12;i++){
+  const x=(Math.random()-.5)*65;
+  const z=(Math.random()-.5)*65;
+  if(Math.abs(x)<8&&Math.abs(z)<8)continue;
+  const h=1.5+Math.random()*1.2;
+  const o=box(x,h/2,z,3,h,3,0x9a7958);
+  obstacles.push({x,z,w:3,d:3,h});
+ }
+
+ // 계단과 경사로 느낌의 구조물
+ for(let i=0;i<6;i++){
+  box(-29+i*2,.35+i*.35,-15,2,.7+i*.7,8,0x91a6c0);
+  box(29-i*2,.35+i*.35,-15,2,.7+i*.7,8,0x91a6c0);
  }
 }
 
-function updateHUD(){
- document.getElementById("health").textContent=
-  "체력 "+Math.max(0,Math.ceil(health));
+function createPlayer(){
+ player=new THREE.Group();
+ scene.add(player);
+ player.position.set(0,0,24);
+ camera.position.set(0,1.7,24);
+ camera.rotation.order='YXZ';
 
- document.getElementById("round").textContent=
-  "ROUND "+round+" / 5";
+ // 화면 오른쪽 아래에 보이는 손과 장비
+ const arm=new THREE.Mesh(
+  new THREE.BoxGeometry(.22,.25,.65),
+  makeMat(0x263c5c)
+ );
+ arm.position.set(.42,-.48,-.55);
+ camera.add(arm);
 
- document.getElementById("score").textContent=
-  "BLUE "+blueWins+" : "+redWins+" RED";
+ const hand=new THREE.Mesh(
+  new THREE.BoxGeometry(.2,.18,.2),
+  makeMat(0xe0c1a4)
+ );
+ hand.position.set(.42,-.52,-.25);
+ camera.add(hand);
+}
+
+function createWeaponView(){
+ const group=new THREE.Group();
+
+ const body=new THREE.Mesh(
+  new THREE.BoxGeometry(.22,.22,.9),
+  makeMat(0x202c3d)
+ );
+ body.position.set(0,0,0);
+ group.add(body);
+
+ const top=new THREE.Mesh(
+  new THREE.BoxGeometry(.1,.1,.35),
+  makeMat(0x526b86)
+ );
+ top.position.set(0,.15,-.1);
+ group.add(top);
+
+ group.position.set(.38,-.34,-.75);
+ camera.add(group);
+ weaponModel=group;
+}
+
+function createBot(team,index){
+ const group=new THREE.Group();
+ const color=team==='red'?0xc63e4c:0x2784db;
+
+ const torso=new THREE.Mesh(
+  new THREE.BoxGeometry(.8,1,.45),makeMat(color)
+ );
+ torso.position.y=1.15;
+ group.add(torso);
+
+ const head=new THREE.Mesh(
+  new THREE.BoxGeometry(.55,.55,.55),makeMat(0xe5e9ed)
+ );
+ head.position.y=1.95;
+ group.add(head);
+
+ const legMat=makeMat(0x263348);
+ for(let side of [-1,1]){
+  const leg=new THREE.Mesh(
+   new THREE.BoxGeometry(.28,.8,.3),legMat
+  );
+  leg.position.set(side*.22,.4,0);
+  group.add(leg);
+ }
+ group.position.set(
+  team==='red'?(index?12:-12):(index?5:-5),
+  0,
+  team==='red'?-28:18
+ );
+ scene.add(group);
+
+ return {
+  group,team,hp:300,alive:true,
+  speed:3.5+Math.random()*1.2,
+  attackAt:0,
+  phase:Math.random()*6
+ };
+}
+
+function spawnTeams(){
+ enemies=[];allies=[];
+ for(let i=0;i<mode;i++){
+  enemies.push(createBot('red',i));
+ }
+ for(let i=1;i<mode;i++){
+  allies.push(createBot('blue',i));
+ }
+}
+
+function startRound(){
+ hp=300;
+ $('hp').textContent=hp;
+ roundEnded=false;
+ projectiles.forEach(p=>scene.remove(p.mesh));
+ projectiles=[];
+ enemies.concat(allies).forEach(a=>scene.remove(a.group));
+ spawnTeams();
+ running=true;
+ $('menu').style.display='none';
+ $('notice').textContent='ROUND '+round;
+ setTimeout(()=>{$('notice').textContent=''},1300);
 }
 
 function finishRound(winner){
- if(gameEnded)return;
-
- gameEnded=true;
+ if(roundEnded)return;
+ roundEnded=true;
  running=false;
 
- if(winner==="blue")blueWins++;
+ if(winner==='blue')blueWins++;
  else redWins++;
 
- updateHUD();
+ $('blue').textContent=blueWins;
+ $('red').textContent=redWins;
 
- const msg=document.getElementById("message");
- msg.textContent=winner==="blue"?"ROUND 승리!":"ROUND 패배";
+ $('notice').textContent=winner==='blue'?'라운드 승리!':'라운드 패배!';
 
  setTimeout(()=>{
   if(blueWins>=3||redWins>=3||round>=5){
-   finishMatch();
-   return;
+   $('menuTitle').textContent=
+    blueWins>redWins?'최종 승리!':'최종 결과';
+   blueWins=0;redWins=0;round=1;
+   $('blue').textContent=0;
+   $('red').textContent=0;
+  }else{
+   round++;
+   $('menuTitle').textContent='라운드 '+round+' - 장비 선택';
   }
-
-  round++;
-  startRound();
- },2200);
+  $('notice').textContent='';
+  $('menu').style.display='flex';
+ },1800);
 }
 
-function finishMatch(){
- running=false;
-
- document.getElementById("hud").style.display="none";
- document.getElementById("result").style.display="flex";
-
- document.getElementById("resultTitle").textContent=
-  blueWins>redWins?"최종 승리!":"경기 종료";
-
- document.getElementById("resultScore").textContent=
-  "BLUE "+blueWins+" : "+redWins+" RED";
+function selectSlot(n){
+ selected=n;
+ document.querySelectorAll('.slot').forEach((b,i)=>{
+  b.classList.toggle('active',i===n);
+ });
+ weaponModel.visible=n!==2;
 }
 
-/* =========================================
-   7. AI 타깃 탐색
-========================================= */
+function fire(){
+ if(!running||Date.now()-lastFire<350)return;
+ lastFire=Date.now();
 
-function getEnemies(actor){
- const list=[];
-
- if(actor.team==="red"){
-  if(player&&player.alive)list.push(player);
- }else{
-  for(const a of actors){
-   if(a!==actor&&a.team==="red"&&a.alive){
-    list.push(a);
-   }
-  }
+ if(selected===2){
+  shielding=true;
+  setTimeout(()=>shielding=false,700);
+  return;
  }
 
- return list;
-}
+ // 펄스 에너지 투사체
+ const direction=new THREE.Vector3();
+ camera.getWorldDirection(direction);
 
-function nearestTarget(actor){
- const list=getEnemies(actor);
- let target=null;
- let best=Infinity;
-
- for(const a of list){
-  const d=actor.group.position.distanceTo(a.group.position);
-  if(d<best){
-   best=d;
-   target=a;
-  }
- }
-
- return target;
-}
-
-/* =========================================
-   8. AI 시야 검사
-========================================= */
-
-function clearLine(from,to){
- const start=from.clone();
- const end=to.clone();
-
- start.y+=1.45;
- end.y+=1.3;
-
- const direction=end.sub(start);
- const distance=direction.length();
-
- direction.normalize();
-
- raycaster.set(start,direction);
- raycaster.far=distance;
-
- const hits=raycaster.intersectObjects(
-  obstacles.map(o=>o.mesh),false
+ const color=selected===1?0xffa34d:0x54dfff;
+ const mesh=new THREE.Mesh(
+  new THREE.SphereGeometry(selected===1?.35:.13,12,12),
+  new THREE.MeshBasicMaterial({color})
  );
+ mesh.position.copy(camera.position).add(direction.clone().multiplyScalar(1.2));
+ scene.add(mesh);
 
- return hits.length===0;
+ projectiles.push({
+  mesh,dir:direction,
+  speed:selected===1?32:55,
+  life:2.2,
+  damage:selected===1?65:24,
+  lift:selected===1
+ });
 }
 
-/* =========================================
-   9. AI 이동 판단
-========================================= */
-
-function aiCanMove(actor,dx,dz){
- const p=actor.group.position;
- return !collides(p.x+dx,p.z+dz,0.65);
+function useLift(){
+ if(!running)return;
+ velocityY=selected===1?17:12;
+ onGround=false;
+ $('notice').textContent='ENERGY LIFT!';
+ setTimeout(()=>{$('notice').textContent=''},500);
 }
 
-function aiTryMove(actor,dx,dz){
- const p=actor.group.position;
+function movePlayer(dt){
+ let forward=0,side=0;
+ if(keys.KeyW||keys.ArrowUp)forward+=1;
+ if(keys.KeyS||keys.ArrowDown)forward-=1;
+ if(keys.KeyD||keys.ArrowRight)side+=1;
+ if(keys.KeyA||keys.ArrowLeft)side-=1;
 
- if(aiCanMove(actor,dx,dz)){
-  p.x+=dx;
-  p.z+=dz;
-  return true;
+ forward+=-joyY;
+ side+=joyX;
+
+ const len=Math.hypot(forward,side);
+ if(len>1){forward/=len;side/=len;}
+
+ const speed=sliding?10:7;
+ const f=new THREE.Vector3(Math.sin(yaw),0,-Math.cos(yaw));
+ const r=new THREE.Vector3(Math.cos(yaw),0,Math.sin(yaw));
+
+ const move=f.multiplyScalar(forward).add(r.multiplyScalar(side));
+ const next=player.position.clone().add(move.multiplyScalar(speed*dt));
+
+ if(!collides(next.x,next.z)){
+  player.position.x=next.x;
+  player.position.z=next.z;
+ }
+
+ if(!onGround){
+  velocityY-=25*dt;
+  player.position.y+=velocityY*dt;
+  if(player.position.y<=0){
+   player.position.y=0;
+   velocityY=0;
+   onGround=true;
+  }
+ }
+ camera.position.set(player.position.x,1.7+player.position.y,player.position.z);
+ camera.rotation.set(pitch,yaw,0,'YXZ');
+}
+
+function collides(x,z){
+ if(Math.abs(x)>46||Math.abs(z)>46)return true;
+ for(const o of obstacles){
+  if(Math.abs(x-o.x)<o.w/2+.5&&Math.abs(z-o.z)<o.d/2+.5)
+   return true;
  }
  return false;
 }
 
-function aiMovement(actor,target,dt){
- const p=actor.group.position;
- const t=target.group.position;
+function moveBots(dt){
+ for(const bot of enemies.concat(allies)){
+  if(!bot.alive)continue;
 
- let dx=t.x-p.x;
- let dz=t.z-p.z;
+  const target=bot.team==='red'?player.position:
+   (enemies[0]?.group.position||player.position);
 
- const dist=Math.hypot(dx,dz)||1;
+  const dx=target.x-bot.group.position.x;
+  const dz=target.z-bot.group.position.z;
+  const dist=Math.hypot(dx,dz);
 
- dx/=dist;
- dz/=dist;
+  if(dist>5){
+   const nx=dx/(dist||1);
+   const nz=dz/(dist||1);
+   let tx=bot.group.position.x+nx*bot.speed*dt;
+   let tz=bot.group.position.z+nz*bot.speed*dt;
 
- const sideX=-dz;
- const sideZ=dx;
+   if(collides(tx,tz)){
+    tx=bot.group.position.x-nz*bot.speed*dt;
+    tz=bot.group.position.z+nx*bot.speed*dt;
+   }
 
- actor.behaviorTimer-=dt;
- actor.jumpCooldown-=dt;
- actor.slideCooldown-=dt;
+   if(!collides(tx,tz)){
+    bot.group.position.x=tx;
+    bot.group.position.z=tz;
+   }
+  }
 
- // 상황에 따른 행동 선택
- if(actor.behaviorTimer<=0){
-  actor.behaviorTimer=random(1.5,3.5);
+  bot.group.lookAt(target.x,1,target.z);
 
-  if(dist>19){
-   actor.behavior="run";
-  }else if(dist>8){
-   actor.behavior=Math.random()<0.65?"strafe":"walk";
-  }else{
-   actor.behavior=Math.random()<0.6?"evade":"cover";
+  if(bot.team==='red'&&dist<35&&Date.now()>bot.attackAt){
+   bot.attackAt=Date.now()+950+Math.random()*500;
+   if(!shielding){
+    hp=Math.max(0,hp-8);
+    $('hp').textContent=hp;
+    if(hp<=0)finishRound('red');
+   }
   }
  }
+}
 
- let speed=4.2;
+function updateProjectiles(dt){
+ for(let i=projectiles.length-1;i>=0;i--){
+  const p=projectiles[i];
+  p.life-=dt;
+  p.mesh.position.addScaledVector(p.dir,p.speed*dt);
 
- if(actor.behavior==="run")speed=8.5;
- if(actor.behavior==="strafe")speed=5.5;
- if(actor.behavior==="evade")speed=7.2;
- if(actor.behavior==="cover")speed=4.5;
-
- let mx=dx;
- let mz=dz;
-
- if(actor.behavior==="strafe"){
-  mx=sideX*actor.strafe;
-  mz=sideZ*actor.strafe;
- }
-
- if(actor.behavior==="evade"){
-  mx=-dx+sideX*actor.strafe;
-  mz=-dz+sideZ*actor.strafe;
- }
-
- if(actor.behavior==="cover"){
-  mx=sideX*actor.strafe;
-  mz=sideZ*actor.strafe;
- }
-
- // 거리가 가까우면 접근 대신 위치 조정
- if(dist<6&&actor.behavior==="walk"){
-  mx=-dx;
-  mz=-dz;
- }
-
- const oldX=p.x;
- const oldZ=p.z;
-
- const moved=aiTryMove(
-  actor,mx*speed*dt,mz*speed*dt
- );
-
- if(!moved){
-  const alternatives=[
-   [sideX,sideZ],
-   [-sideX,-sideZ],
-   [dx,dz],
-   [-dx,-dz]
-  ];
-
-  for(const v of alternatives){
-   if(aiTryMove(actor,v[0]*speed*dt,v[1]*speed*dt)){
+  let hit=false;
+  for(const bot of enemies){
+   if(!bot.alive)continue;
+   if(p.mesh.position.distanceTo(
+    bot.group.position.clone().add(new THREE.Vector3(0,1,0))
+   )<1.2){
+    bot.hp-=p.damage;
+    hit=true;
+    if(bot.hp<=0){
+     bot.alive=false;
+     scene.remove(bot.group);
+    }
     break;
    }
   }
- }
 
- // 공격을 피하는 슬라이딩
- if(actor.slideCooldown<=0&&dist<15&&Math.random()<0.015){
-  actor.slideCooldown=4;
-  actor.behavior="evade";
-  actor.behaviorTimer=0.8;
- }
-
- // 장애물 근처 점프
- if(actor.jumpCooldown<=0&&Math.random()<0.012){
-  actor.jumpCooldown=4;
-  actor.group.position.y=0.5;
-  setTimeout(()=>{
-   if(actor.group){
-    actor.group.position.y=0;
-   }
-  },400);
- }
-
- // 회전
- actor.group.rotation.y=Math.atan2(dx,dz);
-
- // 걷기 및 달리기 애니메이션
- const moving=Math.abs(p.x-oldX)+Math.abs(p.z-oldZ)>0.001;
-
- if(moving){
-  const rate=actor.behavior==="run"?13:8;
-  actor.walkPhase+=dt*rate;
-
-  const amount=actor.behavior==="run"?0.85:0.45;
-
-  actor.legs[0].rotation.x=Math.sin(actor.walkPhase)*amount;
-  actor.legs[1].rotation.x=-Math.sin(actor.walkPhase)*amount;
-
-  actor.arms[0].rotation.x=-Math.sin(actor.walkPhase)*amount*0.65;
-  actor.arms[1].rotation.x=Math.sin(actor.walkPhase)*amount*0.65;
- }else{
-  actor.legs.forEach(l=>l.rotation.x=0);
-  actor.arms.forEach(a=>a.rotation.x=0);
- }
-}
-
-/* =========================================
-   10. AI 공격
-========================================= */
-
-function aiAttack(actor,target){
- if(!target.alive)return;
-
- const from=actor.group.position.clone();
- const to=target.group.position.clone();
-
- if(!clearLine(from,to))return;
-
- const dist=from.distanceTo(to);
- if(dist>38)return;
-
- if(target.isPlayer){
-  if(!shieldActive){
-   health-=random(5,9);
-   health=Math.max(0,health);
-   updateHUD();
-
-   if(health<=0){
-    player.alive=false;
-    finishRound("red");
-   }
-  }
- }else{
-  target.health-=random(5,9);
-
-  if(target.health<=0){
-   target.health=0;
-   target.alive=false;
-   target.group.visible=false;
-  }
- }
-}
-
-function updateAI(dt){
- for(const actor of actors){
-  if(!actor.alive)continue;
-
-  const target=nearestTarget(actor);
-  if(!target)continue;
-
-  aiMovement(actor,target,dt);
-
-  actor.attackCooldown-=dt;
-
-  const dist=actor.group.position.distanceTo(target.group.position);
-
-  if(dist<38&&actor.attackCooldown<=0){
-   actor.attackCooldown=random(1.1,1.8);
-   aiAttack(actor,target);
-  }
- }
-}
-
-/* =========================================
-   11. 플레이어 이동
-========================================= */
-
-function updatePlayer(dt){
- if(!player||!player.alive)return;
-
- const forwardX=Math.sin(yaw);
- const forwardZ=-Math.cos(yaw);
-
- const rightX=Math.cos(yaw);
- const rightZ=Math.sin(yaw);
-
- // 조이스틱 위쪽이 전진
- const forward=-stickY;
-
- let mx=rightX*stickX+forwardX*forward;
- let mz=rightZ*stickX+forwardZ*forward;
-
- const length=Math.hypot(mx,mz);
-
- if(length>1){
-  mx/=length;
-  mz/=length;
- }
-
- let speed=8;
-
- if(sliding){
-  speed=13;
-  slideTimer-=dt;
-
-  if(slideTimer<=0){
-   sliding=false;
-   player.group.scale.y=1;
+  if(p.life<=0||hit){
+   scene.remove(p.mesh);
+   projectiles.splice(i,1);
   }
  }
 
- moveEntity(player,mx*speed*dt,mz*speed*dt);
-
- // 점프 물리
- player.group.position.y+=jumpVelocity*dt;
- jumpVelocity-=20*dt;
-
- if(player.group.position.y<0){
-  player.group.position.y=0;
-  jumpVelocity=0;
- }
-
- const p=player.group.position;
-
- camera.position.set(
-  p.x,
-  p.y+2.4,
-  p.z
- );
-
- camera.rotation.set(pitch,yaw,0,"YXZ");
-
- camera.fov=aiming?48:75;
- camera.updateProjectionMatrix();
+ if(enemies.every(e=>!e.alive))finishRound('blue');
 }
-
-function jump(){
- if(!running||jumpVelocity>0||player.group.position.y>0.05)return;
- jumpVelocity=8;
-}
-
-function slide(){
- if(!running||sliding||player.group.position.y>0.05)return;
-
- sliding=true;
- slideTimer=0.65;
- player.group.scale.y=0.65;
-}
-
-/* =========================================
-   12. 유틸리티 폭발 점프
-========================================= */
-
-function createBlastEffect(){
- const p=player.group.position;
-
- const ring=new THREE.Mesh(
-  new THREE.TorusGeometry(2.2,0.16,8,24),
-  new THREE.MeshBasicMaterial({color:0xffb347})
- );
-
- ring.rotation.x=Math.PI/2;
- ring.position.set(p.x,0.15,p.z);
- scene.add(ring);
-
- effects.push({mesh:ring,time:0.55});
-}
-
-function blastJump(){
- if(!running||blastCooldown>0)return;
-
- blastCooldown=4;
- jumpVelocity=15;
-
- createBlastEffect();
-}
-
-/* =========================================
-   13. 공격 판정
-========================================= */
-
-function findActor(object){
- let current=object;
-
- while(current){
-  const found=actors.find(a=>a.group===current);
-  if(found)return found;
-  current=current.parent;
- }
-
- return null;
-}
-
-function playerFire(){
- if(!running||fireCooldown>0||weapon==="defense")return;
-
- fireCooldown=0.32;
-
- const direction=new THREE.Vector3();
- camera.getWorldDirection(direction);
-
- raycaster.set(camera.position,direction);
- raycaster.far=70;
-
- const targets=actors
-  .filter(a=>a.alive&&a.team==="red")
-  .map(a=>a.group);
-
- const objects=[
-  ...obstacles.map(o=>o.mesh),
-  ...targets
- ];
-
- const hits=raycaster.intersectObjects(objects,true);
-
- if(hits.length===0)return;
-
- const hit=hits[0];
- const target=findActor(hit.object);
-
- // 먼저 장애물에 맞으면 공격이 차단됨
- if(target&&target.team==="red"){
-  target.health-=weapon==="special"?35:22;
-
-  if(target.health<=0){
-   target.health=0;
-   target.alive=false;
-   target.group.visible=false;
-  }
-
-  createImpact(hit.point,0x64dfff);
- }else{
-  createImpact(hit.point,0xffc46b);
- }
-}
-
-function createImpact(point,color){
- const mesh=new THREE.Mesh(
-  new THREE.SphereGeometry(0.28,8,8),
-  new THREE.MeshBasicMaterial({color})
- );
-
- mesh.position.copy(point);
- scene.add(mesh);
-
- effects.push({mesh,time:0.3});
-}
-
-/* =========================================
-   14. 장비 시스템
-========================================= */
-
-function selectWeapon(type){
- weapon=type;
-
- shieldActive=false;
-
- document.getElementById("primary").classList.toggle(
-  "selected",type==="primary"
- );
-
- document.getElementById("defense").classList.toggle(
-  "selected",type==="defense"
- );
-
- document.getElementById("special").classList.toggle(
-  "selected",type==="special"
- );
-}
-
-document.getElementById("primary").onclick=()=>{
- selectWeapon("primary");
-};
-
-document.getElementById("defense").onclick=()=>{
- selectWeapon("defense");
-};
-
-document.getElementById("special").onclick=()=>{
- selectWeapon("special");
-};
-
-const shieldButton=document.getElementById("shield");
-
-shieldButton.addEventListener("pointerdown",e=>{
- e.preventDefault();
- selectWeapon("defense");
- shieldActive=true;
-});
-
-shieldButton.addEventListener("pointerup",()=>{
- shieldActive=false;
-});
-
-shieldButton.addEventListener("pointercancel",()=>{
- shieldActive=false;
-});
-
-document.getElementById("utility").addEventListener(
- "pointerdown",e=>{
-  e.preventDefault();
-  blastJump();
- }
-);
-
-/* =========================================
-   15. 모바일 조이스틱
-========================================= */
-
-const stick=document.getElementById("stick");
-const knob=document.getElementById("knob");
-
-function updateStick(e){
- const rect=stick.getBoundingClientRect();
-
- const cx=rect.left+rect.width/2;
- const cy=rect.top+rect.height/2;
-
- let dx=e.clientX-cx;
- let dy=e.clientY-cy;
-
- const max=42;
- const length=Math.hypot(dx,dy);
-
- if(length>max){
-  dx=dx/length*max;
-  dy=dy/length*max;
- }
-
- stickX=dx/max;
- stickY=dy/max;
-
- knob.style.left=(40+dx)+"px";
- knob.style.top=(40+dy)+"px";
-}
-
-function resetStick(){
- stickPointer=null;
- stickX=0;
- stickY=0;
- knob.style.left="38px";
- knob.style.top="38px";
-}
-
-stick.addEventListener("pointerdown",e=>{
- e.preventDefault();
- stickPointer=e.pointerId;
- stick.setPointerCapture(e.pointerId);
- updateStick(e);
-});
-
-stick.addEventListener("pointermove",e=>{
- if(e.pointerId===stickPointer)updateStick(e);
-});
-
-stick.addEventListener("pointerup",resetStick);
-stick.addEventListener("pointercancel",resetStick);
-
-/* =========================================
-   16. 버튼 조작
-========================================= */
-
-document.getElementById("fire").addEventListener(
- "pointerdown",e=>{
-  e.preventDefault();
-  playerFire();
- }
-);
-
-document.getElementById("jump").addEventListener(
- "pointerdown",e=>{
-  e.preventDefault();
-  jump();
- }
-);
-
-document.getElementById("slide").addEventListener(
- "pointerdown",e=>{
-  e.preventDefault();
-  slide();
- }
-);
-
-document.getElementById("aim").addEventListener(
- "pointerdown",e=>{
-  e.preventDefault();
-  aiming=true;
- }
-);
-
-document.getElementById("aim").addEventListener(
- "pointerup",()=>aiming=false
-);
-
-document.getElementById("aim").addEventListener(
- "pointercancel",()=>aiming=false
-);
-
-/* =========================================
-   17. 화면 회전
-========================================= */
-
-document.addEventListener("pointerdown",e=>{
- if(!running)return;
-
- if(e.target.closest("button"))return;
- if(e.target.closest("#stick"))return;
-
- lookPointer=e.pointerId;
- lastLookX=e.clientX;
- lastLookY=e.clientY;
-});
-
-document.addEventListener("pointermove",e=>{
- if(lookPointer!==e.pointerId||!running)return;
-
- const dx=e.clientX-lastLookX;
- const dy=e.clientY-lastLookY;
-
- lastLookX=e.clientX;
- lastLookY=e.clientY;
-
- yaw-=dx*0.004;
- pitch-=dy*0.004;
-
- pitch=clamp(pitch,-1.3,1.3);
-});
-
-document.addEventListener("pointerup",e=>{
- if(e.pointerId===lookPointer){
-  lookPointer=null;
- }
-});
-
-/* =========================================
-   18. 키보드 보조 조작
-========================================= */
-
-document.addEventListener("keydown",e=>{
- keys[e.code]=true;
-
- if(e.code==="Space")jump();
- if(e.code==="ShiftLeft")slide();
- if(e.code==="KeyE")blastJump();
- if(e.code==="KeyF")playerFire();
-
- if(e.code==="Digit1")selectWeapon("primary");
- if(e.code==="Digit2")selectWeapon("defense");
- if(e.code==="Digit3")selectWeapon("special");
-});
-
-document.addEventListener("keyup",e=>{
- keys[e.code]=false;
-});
-
-/* =========================================
-   19. 모드 선택
-========================================= */
-
-document.getElementById("mode1").onclick=()=>{
- mode=1;
-
- document.getElementById("mode1").classList.add("selected");
- document.getElementById("mode2").classList.remove("selected");
-};
-
-document.getElementById("mode2").onclick=()=>{
- mode=2;
-
- document.getElementById("mode2").classList.add("selected");
- document.getElementById("mode1").classList.remove("selected");
-};
-
-/* =========================================
-   20. 게임 종료 및 재도전
-========================================= */
-
-document.getElementById("start").onclick=startMatch;
-document.getElementById("retry").onclick=startMatch;
-
-document.getElementById("back").onclick=()=>{
- running=false;
- gameStarted=false;
-
- document.getElementById("result").style.display="none";
- document.getElementById("menu").style.display="flex";
- document.getElementById("hud").style.display="none";
-};
-
-/* =========================================
-   21. 메인 업데이트
-========================================= */
-
-function updateEffects(dt){
- for(let i=effects.length-1;i>=0;i--){
-  const ef=effects[i];
-
-  ef.time-=dt;
-  ef.mesh.scale.multiplyScalar(1+dt*2);
-
-  if(ef.time<=0){
-   scene.remove(ef.mesh);
-   ef.mesh.geometry.dispose();
-   ef.mesh.material.dispose();
-   effects.splice(i,1);
-  }
- }
-}
-
-function updateGame(dt){
- if(!running)return;
-
- fireCooldown=Math.max(0,fireCooldown-dt);
- blastCooldown=Math.max(0,blastCooldown-dt);
-
- // 키보드 이동
- if(keys.KeyW)stickY=-1;
- else if(keys.KeyS)stickY=1;
-
- if(keys.KeyA)stickX=-1;
- else if(keys.KeyD)stickX=1;
-
- updatePlayer(dt);
- updateAI(dt);
- updateEffects(dt);
-
- // 승패 판정
- const enemies=actors.filter(
-  a=>a.team==="red"&&a.alive
- );
-
- const allies=actors.filter(
-  a=>a.team==="blue"&&a.alive
- );
-
- if(enemies.length===0){
-  finishRound("blue");
-  return;
- }
-
- if(!player.alive){
-  finishRound("red");
-  return;
- }
-
- // 제한 시간
- roundTimer-=dt;
-
- if(roundTimer<=0){
-  finishRound(health>=50?"blue":"red");
- }
-}
-
-/* =========================================
-   22. 렌더링
-========================================= */
 
 function animate(){
  requestAnimationFrame(animate);
+ const dt=Math.min(clock.getDelta(),.04);
 
- if(!renderer||!scene||!camera)return;
-
- const dt=Math.min(clock.getDelta(),0.04);
-
- updateGame(dt);
-
+ if(running){
+  movePlayer(dt);
+  moveBots(dt);
+  updateProjectiles(dt);
+ }
  renderer.render(scene,camera);
 }
 
-/* =========================================
-   23. 화면 크기 대응
-========================================= */
-
-window.addEventListener("resize",()=>{
- if(!renderer||!camera)return;
-
+function resize(){
  camera.aspect=innerWidth/innerHeight;
  camera.updateProjectionMatrix();
-
  renderer.setSize(innerWidth,innerHeight);
+}
+
+// 키보드 조작
+window.addEventListener('keydown',e=>keys[e.code]=true);
+window.addEventListener('keyup',e=>keys[e.code]=false);
+
+// 마우스 시점
+let mouseDown=false,lastX=0,lastY=0;
+renderer?.domElement.addEventListener('pointerdown',e=>{
+ if(e.target.closest('button'))return;
+ mouseDown=true;lastX=e.clientX;lastY=e.clientY;
+});
+window.addEventListener('pointerup',()=>mouseDown=false);
+window.addEventListener('pointermove',e=>{
+ if(!mouseDown||!running)return;
+ const dx=e.clientX-lastX,dy=e.clientY-lastY;
+ lastX=e.clientX;lastY=e.clientY;
+ yaw-=dx*.004;
+ pitch-=dy*.004;
+ pitch=Math.max(-1.35,Math.min(1.35,pitch));
 });
 
-/* 초기 설정 */
-selectWeapon("primary");
+// 모바일 조이스틱
+const stick=$('stick'),knob=$('knob');
+let stickId=null;
+stick.addEventListener('pointerdown',e=>{
+ stickId=e.pointerId;
+ stick.setPointerCapture(stickId);
+ updateStick(e);
+});
+stick.addEventListener('pointermove',e=>{
+ if(e.pointerId===stickId)updateStick(e);
+});
+function updateStick(e){
+ const r=stick.getBoundingClientRect();
+ let x=e.clientX-(r.left+r.width/2);
+ let y=e.clientY-(r.top+r.height/2);
+ const max=48;
+ const d=Math.hypot(x,y);
+ if(d>max){x=x/d*max;y=y/d*max;}
+ joyX=x/max;joyY=y/max;
+ knob.style.left=(40+x)+'px';
+ knob.style.top=(40+y)+'px';
+}
+function resetStick(){
+ stickId=null;joyX=0;joyY=0;
+ knob.style.left='40px';knob.style.top='40px';
+}
+stick.addEventListener('pointerup',resetStick);
+stick.addEventListener('pointercancel',resetStick);
 
+$('fire').addEventListener('pointerdown',fire);
+$('jump').addEventListener('pointerdown',()=>{
+ if(running&&onGround){velocityY=9;onGround=false;}
+});
+$('utility').addEventListener('pointerdown',useLift);
+$('slide').addEventListener('pointerdown',()=>{
+ sliding=true;
+ setTimeout(()=>sliding=false,650);
+});
+$('shield').addEventListener('pointerdown',()=>{
+ shielding=true;
+});
+$('shield').addEventListener('pointerup',()=>shielding=false);
+$('shield').addEventListener('pointercancel',()=>shielding=false);
+$('aim').addEventListener('pointerdown',()=>{
+ aim=true;camera.fov=48;camera.updateProjectionMatrix();
+});
+$('aim').addEventListener('pointerup',()=>{
+ aim=false;camera.fov=75;camera.updateProjectionMatrix();
+});
+$('aim').addEventListener('pointercancel',()=>{
+ aim=false;camera.fov=75;camera.updateProjectionMatrix();
+});
+
+document.querySelectorAll('.slot').forEach((b,i)=>{
+ b.addEventListener('pointerdown',()=>selectSlot(i));
+});
+
+document.querySelectorAll('.card').forEach(card=>{
+ card.addEventListener('pointerdown',()=>{
+  card.classList.toggle('selected');
+ });
+});
+
+$('start').addEventListener('pointerdown',()=>{
+ mode=Number($('mode').value);
+ startRound();
+});
+
+init();
+animate();
 </script>
 </body>
 </html>
