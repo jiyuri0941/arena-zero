@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>ARENA ZERO</title>
+<style>
+*{box-sizing:border-box;touch-action:none}
+body{margin:0;overflow:hidden;background:#111;color:white;font-family:Arial}
+canvas{display:block;width:100vw;height:100vh}
+#hud{position:absolute;top:15px;left:15px;font-size:17px;text-shadow:2px 2px #000}
+#joystick{position:absolute;bottom:35px;left:30px;width:120px;height:120px;border:2px solid #aaa;border-radius:50%;background:#ffffff22}
+#stick{position:absolute;width:48px;height:48px;left:34px;top:34px;border-radius:50%;background:#ddd9}
+#fire{position:absolute;right:30px;bottom:50px;width:85px;height:85px;border-radius:50%;border:3px solid white;background:#e33b;color:white;font-size:18px;font-weight:bold}
+#reload{position:absolute;right:35px;bottom:150px;padding:12px 18px;border:1px solid white;border-radius:10px;background:#333;color:white}
+#message{position:absolute;top:45%;width:100%;text-align:center;font-size:25px;text-shadow:2px 2px black;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="hud">ARENA ZERO<br>적: <span id="left">5</span>　처치: <span id="kills">0</span></div>
+<div id="joystick"><div id="stick"></div></div>
+<button id="fire">FIRE</button>
+<button id="reload">RELOAD</button>
+<div id="message">ARENA ZERO</div>
+
+<script>
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+let W,H;
+function resize(){
+ W=canvas.width=innerWidth*devicePixelRatio;
+ H=canvas.height=innerHeight*devicePixelRatio;
+}
+addEventListener("resize",resize);resize();
+
+const map=[
+"111111111111",
+"100000000001",
+"100010000001",
+"100010010001",
+"100000000001",
+"101000100001",
+"100000000001",
+"100100000001",
+"100000010001",
+"100000000001",
+"111111111111"
+];
+const player={x:2,y:2,a:0};
+let bots=[],kills=0,ammo=12,reloading=false;
+for(let i=0;i<5;i++){
+ bots.push({x:7+(i%2)*2,y:2+Math.floor(i/2)*2,hp:2,alive:true});
+}
+const FOV=Math.PI/3;
+const keys={};
+let joy={x:0,y:0};
+let lastShot=0;
+
+function wall(x,y){
+ let mx=Math.floor(x),my=Math.floor(y);
+ return !map[my]||map[my][mx]!=="0";
+}
+function move(x,y){
+ if(!wall(x,y)){player.x=x;player.y=y;}
+}
+function ray(angle){
+ let d=0;
+ while(d<20){
+  d+=0.025;
+  let x=player.x+Math.cos(angle)*d;
+  let y=player.y+Math.sin(angle)*d;
+  if(wall(x,y))return d;
+ }
+ return 20;
+}
+function draw(){
+ ctx.fillStyle="#526477";
+ ctx.fillRect(0,0,W,H/2);
+ ctx.fillStyle="#343434";
+ ctx.fillRect(0,H/2,W,H/2);
+
+ let z=[];
+ for(let x=0;x<W;x+=3){
+  let a=player.a+(x/W-.5)*FOV;
+  let d=ray(a)*Math.cos(a-player.a);
+  let height=Math.min(H,H/(d*.8));
+  let shade=Math.max(35,180-d*12);
+  ctx.fillStyle=`rgb(${shade*.75},${shade*.8},${shade})`;
+  ctx.fillRect(x,(H-height)/2,4,height);
+  z.push(d);
+ }
+
+ let visible=bots.filter(b=>b.alive).map(b=>{
+  let dx=b.x-player.x,dy=b.y-player.y;
+  let dist=Math.hypot(dx,dy);
+  let ang=Math.atan2(dy,dx)-player.a;
+  while(ang>Math.PI)ang-=Math.PI*2;
+  while(ang< -Math.PI)ang+=Math.PI*2;
+  return {b,dist,ang};
+ }).filter(o=>Math.abs(o.ang)<FOV/2+.2&&o.dist<15)
+ .sort((a,b)=>b.dist-a.dist);
+
+ for(let o of visible){
+  let sx=(.5+o.ang/FOV)*W;
+  let size=H/(o.dist*.8);
+  let col=Math.floor(sx/3);
+  if(col>=0&&col<z.length&&o.dist<z[col]){
+   ctx.fillStyle="#222";
+   ctx.fillRect(sx-size*.18,H/2-size*.48,size*.36,size*.55);
+   ctx.fillStyle="#c84b42";
+   ctx.fillRect(sx-size*.15,H/2-size*.45,size*.3,size*.4);
+   ctx.fillStyle="#e5b49a";
+   ctx.beginPath();
+   ctx.arc(sx,H/2-size*.55,size*.12,0,Math.PI*2);
+   ctx.fill();
+  }
+ }
+ ctx.strokeStyle="white";ctx.lineWidth=2;
+ ctx.beginPath();ctx.moveTo(W/2-10,H/2);ctx.lineTo(W/2+10,H/2);
+ ctx.moveTo(W/2,H/2-10);ctx.lineTo(W/2,H/2+10);ctx.stroke();
+}
+
+function shoot(){
+ if(reloading||ammo<=0)return;
+ ammo--;
+ let target=null,best=.12;
+ for(let b of bots){
+  if(!b.alive)continue;
+  let dx=b.x-player.x,dy=b.y-player.y;
+  let dist=Math.hypot(dx,dy);
+  let ang=Math.atan2(dy,dx)-player.a;
+  while(ang>Math.PI)ang-=Math.PI*2;
+  while(ang< -Math.PI)ang+=Math.PI*2;
+  if(Math.abs(ang)<best&&dist<ray(player.a)+.2){
+   best=Math.abs(ang);target=b;
+  }
+ }
+ if(target){
+  target.hp--;
+  if(target.hp<=0){target.alive=false;kills++;}
+ }
+ updateHUD();
+}
+function updateHUD(){
+ document.getElementById("kills").textContent=kills;
+ document.getElementById("left").textContent=bots.filter(b=>b.alive).length;
+ if(!bots.some(b=>b.alive)){
+  document.getElementById("message").textContent="VICTORY!";
+ }
+}
+function reload(){
+ if(reloading)return;
+ reloading=true;
+ document.getElementById("reload").textContent="...";
+ setTimeout(()=>{ammo=12;reloading=false;document.getElementById("reload").textContent="RELOAD";},1200);
+}
+document.getElementById("fire").addEventListener("pointerdown",e=>{e.preventDefault();shoot();});
+document.getElementById("reload").addEventListener("pointerdown",e=>{e.preventDefault();reload();});
+
+let joyActive=false,joyId=null;
+const base=document.getElementById("joystick");
+const stick=document.getElementById("stick");
+base.addEventListener("pointerdown",e=>{
+ joyActive=true;joyId=e.pointerId;base.setPointerCapture(e.pointerId);joyMove(e);
+});
+base.addEventListener("pointermove",e=>{if(joyActive&&e.pointerId===joyId)joyMove(e);});
+function joyMove(e){
+ const r=base.getBoundingClientRect();
+ let x=e.clientX-(r.left+r.width/2),y=e.clientY-(r.top+r.height/2);
+ let len=Math.hypot(x,y),max=38;
+ if(len>max){x=x/len*max;y=y/len*max;}
+ joy.x=x/max;joy.y=y/max;
+ stick.style.left=(34+x)+"px";stick.style.top=(34+y)+"px";
+}
+function joyEnd(){joyActive=false;joy.x=joy.y=0;stick.style.left="34px";stick.style.top="34px";}
+base.addEventListener("pointerup",joyEnd);
+base.addEventListener("pointercancel",joyEnd);
+
+let lookId=null,lastX=0;
+canvas.addEventListener("pointerdown",e=>{
+ if(e.clientX<155&&e.clientY>innerHeight-180)return;
+ lookId=e.pointerId;lastX=e.clientX;
+});
+canvas.addEventListener("pointermove",e=>{
+ if(e.pointerId===lookId){
+  player.a+=(e.clientX-lastX)*.008;
+  lastX=e.clientX;
+ }
+});
+canvas.addEventListener("pointerup",()=>lookId=null);
+canvas.addEventListener("pointercancel",()=>lookId=null);
+
+function update(){
+ let speed=.045;
+ let forward=-joy.y*speed,side=joy.x*speed;
+ let dx=Math.cos(player.a)*forward-Math.sin(player.a)*side;
+ let dy=Math.sin(player.a)*forward+Math.cos(player.a)*side;
+ move(player.x+dx,player.y);
+ move(player.x,player.y+dy);
+
+ for(let b of bots){
+  if(!b.alive)continue;
+  let dx=player.x-b.x,dy=player.y-b.y;
+  let d=Math.hypot(dx,dy);
+  if(d>1.5&&d<9){
+   let nx=b.x+dx/d*.008,ny=b.y+dy/d*.008;
+   if(!wall(nx,ny)){b.x=nx;b.y=ny;}
+  }
+ }
+}
+function loop(){
+ update();draw();requestAnimationFrame(loop);
+}
+setTimeout(()=>document.getElementById("message").textContent="",1800);
+loop();
+</script>
+</body>
+</html>
