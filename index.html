@@ -1,830 +1,723 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ARENA ZERO V3</title>
-
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>ARENA ZERO V4</title>
 <style>
-*{box-sizing:border-box}
-body{
- margin:0;overflow:hidden;background:#101820;
- color:white;font-family:Arial,sans-serif;
- touch-action:none
-}
-canvas{display:block}
-
-#menu{
- position:fixed;inset:0;z-index:10;
- display:flex;align-items:center;justify-content:center;
- background:linear-gradient(140deg,#172b3d,#080d14);
-}
-.panel{
- width:90%;max-width:430px;padding:28px;
- text-align:center;background:#17283beF;
- border:1px solid #71869a;border-radius:20px
-}
-h1{font-size:38px;letter-spacing:5px;margin:5px}
-.sub{color:#a8c0d5;margin:12px 0 25px}
-.mode{
- width:100%;padding:16px;margin:7px 0;
- background:#28445e;color:white;border:1px solid #91a8bd;
- border-radius:12px;font-size:19px;font-weight:bold
-}
-.mode:active{transform:scale(.97);background:#436c8c}
-#modelInput{display:none}
-.upload{
- display:block;padding:13px;margin-top:15px;
- background:#26394b;border-radius:10px;
- border:1px dashed #a8bfd2;font-size:13px
-}
-#modelName{font-size:11px;color:#9db5c8;margin-top:8px}
-
-#hud{
- position:fixed;top:12px;left:0;width:100%;
- text-align:center;pointer-events:none;z-index:3;
- text-shadow:0 2px 5px black
-}
-#score{font-size:23px;font-weight:bold}
-#round{font-size:12px;margin-top:5px}
-
-#healthBox{
- position:fixed;top:15px;left:14px;z-index:4;
- font-size:12px
-}
-#health{
- width:125px;height:9px;background:#34414b;
- border-radius:10px;margin-top:5px;overflow:hidden
-}
-#healthFill{height:100%;width:100%;background:#4ee5a0}
-
-#crosshair{
- position:fixed;left:50%;top:50%;
- transform:translate(-50%,-50%);
- width:17px;height:17px;z-index:3;
- pointer-events:none
-}
-#crosshair:before,#crosshair:after{
- content:"";position:absolute;background:white
-}
-#crosshair:before{width:2px;height:17px;left:7px}
-#crosshair:after{height:2px;width:17px;top:7px}
-
-#controls{position:fixed;inset:0;z-index:5;pointer-events:none}
-.circle{
- pointer-events:auto;position:absolute;
- border-radius:50%;display:flex;
- justify-content:center;align-items:center;
- text-align:center;color:white;
- background:#172b3bc9;
- border:2px solid #ffffffb0;
- font-size:12px;font-weight:bold;
- user-select:none;touch-action:none;
- box-shadow:0 3px 12px #0008
-}
-.circle:active{transform:scale(.91);background:#547b9c}
-#stick{
- width:115px;height:115px;
- left:22px;bottom:25px
-}
-#knob{
- position:absolute;width:43px;height:43px;
- border-radius:50%;background:#d9e6efaa;
- border:2px solid white;left:34px;top:34px
-}
-.action{width:62px;height:62px}
-#tag{width:76px;height:76px;right:22px;bottom:27px}
-#jump{right:108px;bottom:30px}
-#slide{right:195px;bottom:30px}
-#dash{right:195px;bottom:110px}
-#aim{right:22px;top:95px}
-#swap{right:105px;top:95px}
-
-#message{
- position:fixed;top:42%;width:100%;
- text-align:center;font-size:30px;
- font-weight:bold;text-shadow:0 3px 8px black;
- pointer-events:none;z-index:6
-}
-#exit{
- position:fixed;top:10px;right:10px;
- z-index:8;padding:9px 15px;
- border-radius:9px;background:#26394b;
- color:white;border:1px solid #8299ad
-}
-#rotate{
- display:none;position:fixed;inset:0;
- z-index:30;background:#101820;
- align-items:center;justify-content:center;
- text-align:center;font-size:20px
-}
-@media(orientation:portrait){
- #rotate{display:flex}
-}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101923;color:#fff;font-family:Arial,sans-serif;touch-action:none}canvas{display:block}button{font:inherit;color:#fff;border:1px solid #dce8f4;background:#15283bdc;touch-action:none;user-select:none;-webkit-user-select:none}#menu,#end{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,#29465e,#08111b 75%)}.panel{width:min(92vw,470px);padding:25px;border:1px solid #7791a8;border-radius:18px;background:#0d1b2bea;text-align:center;box-shadow:0 15px 55px #0009}h1{font-size:38px;letter-spacing:5px;margin:0 0 6px}.muted{color:#a9bdce;font-size:13px;line-height:1.6}.modes{display:flex;gap:10px;margin:20px 0}.modes button{flex:1;border-radius:12px;padding:16px}.selected{background:#087ea9!important;border-color:#a4eaff!important}#start,#again{width:100%;padding:16px;border-radius:12px;background:#0788b7;font-weight:bold;font-size:18px}#modelPick{margin-top:14px;width:100%;padding:10px;border-radius:10px;background:#21364b}#modelStatus{font-size:12px;color:#b5c8d8;margin-top:7px}#hud,#controls{display:none;position:fixed;inset:0;z-index:5;pointer-events:none}#top{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:#081421d9;padding:8px 18px;border-radius:12px;text-align:center;white-space:nowrap}#score{font-weight:bold;font-size:19px}#round{font-size:11px;color:#c4d4e0;margin-top:3px}#hpbox{position:absolute;top:12px;left:12px;width:150px;font-size:12px}#hpbg{height:9px;background:#303b45;border-radius:10px;overflow:hidden;margin-top:5px}#hp{height:100%;width:100%;background:#46dc9a}#status{position:absolute;top:56px;left:12px;font-size:12px;text-shadow:0 1px 4px #000}#cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:24px;text-shadow:0 0 5px #000}#toast{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);font-size:11px;color:#d6e3ed;text-shadow:0 1px 4px #000;white-space:nowrap}#look{position:absolute;left:30%;right:0;top:0;bottom:0;pointer-events:auto;touch-action:none}#joy{position:absolute;left:20px;bottom:22px;width:128px;height:128px;border:2px solid #ffffffa8;border-radius:50%;background:#101d2c99;pointer-events:auto;touch-action:none}#knob{position:absolute;left:50%;top:50%;width:48px;height:48px;transform:translate(-50%,-50%);border:2px solid white;border-radius:50%;background:#68c9e999}#buttons{position:absolute;right:12px;bottom:14px;width:235px;height:218px;pointer-events:none}.circle{position:absolute;width:65px;height:65px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:10px;font-weight:bold;pointer-events:auto;box-shadow:0 3px 12px #0008}.circle b{font-size:19px;line-height:20px}.circle.down{background:#087fae;border-color:#fff;filter:brightness(1.35)}#fire{width:78px;height:78px;right:0;bottom:0;background:#075d86ed}#jump{right:90px;bottom:132px}#slide{right:90px;bottom:52px}#dash{right:0;bottom:132px}#shield{right:0;bottom:52px}#weapon{left:0;bottom:0;width:72px;height:72px}#end{display:none}#end .panel{max-width:350px}
+@media(orientation:portrait){#toast{bottom:4px}#joy{width:112px;height:112px;left:12px;bottom:12px}#buttons{transform:scale(.82);transform-origin:bottom right;right:5px;bottom:5px}}
 </style>
 </head>
-
 <body>
-
-<div id="menu">
- <div class="panel">
-  <h1>ARENA ZERO</h1>
-  <div class="sub">V3 · ANIMATED 3D ARENA</div>
-
-  <button class="mode" onclick="startGame(1)">1 VS 1</button>
-  <button class="mode" onclick="startGame(2)">2 VS 2</button>
-
-  <label class="upload" for="modelInput">
-   ＋ 3D 캐릭터 GLB 파일 불러오기
-  </label>
-  <input id="modelInput" type="file" accept=".glb,.gltf">
-  <div id="modelName">캐릭터 파일을 선택하면 애니메이션을 사용합니다.</div>
- </div>
-</div>
-
-<div id="rotate">📱<br><br>화면을 가로로 돌려주세요.</div>
-
-<div id="hud">
- <div id="score">BLUE 0 : 0 RED</div>
- <div id="round">ROUND 1</div>
-</div>
-
-<div id="healthBox">
- HEALTH <span id="hpText">100</span>
- <div id="health"><div id="healthFill"></div></div>
-</div>
-
-<div id="crosshair"></div>
-<div id="message"></div>
-<button id="exit" onclick="backToMenu()">MENU</button>
-
-<div id="controls">
- <div id="stick" class="circle">
-  <div id="knob"></div>
- </div>
- <div id="tag" class="circle">TAG</div>
- <div id="jump" class="circle action">JUMP</div>
- <div id="slide" class="circle action">SLIDE</div>
- <div id="dash" class="circle action">DASH</div>
- <div id="aim" class="circle action">AIM</div>
- <div id="swap" class="circle action">MODE</div>
-</div>
+<div id="menu"><div class="panel"><h1>ARENA ZERO</h1><div class="muted">TACTICAL FIRST-PERSON ARENA</div><p>전투 모드 선택</p><div class="modes"><button id="m1" class="selected">1 대 1</button><button id="m2">2 대 2</button></div><button id="start">게임 시작</button><input id="modelPick" type="file" accept=".glb,.gltf,model/gltf-binary,model/gltf+json"><div id="modelStatus">선택 사항: 리깅된 사람 캐릭터 GLB 모델 불러오기</div><p class="muted">왼쪽 조이스틱 이동 · 오른쪽 화면 드래그 시야 회전<br>가로 화면 권장 · WASD / 마우스도 지원</p></div></div>
+<div id="hud"><div id="hpbox">체력 <span id="hpnum">100</span><div id="hpbg"><div id="hp"></div></div></div><div id="top"><div id="score">BLUE 0 : 0 RED</div><div id="round">ROUND 1 / 5</div></div><div id="status">장비: 펄스 태거 · 방어막 준비</div><div id="cross">+</div></div>
+<div id="controls"><div id="look"></div><div id="joy"><div id="knob"></div></div><div id="buttons"><button class="circle" id="jump"><b>↑</b>점프</button><button class="circle" id="slide"><b>↘</b>슬라이드</button><button class="circle" id="dash"><b>»</b>대시</button><button class="circle" id="shield"><b>◇</b>방어막</button><button class="circle" id="weapon"><b>⇄</b>무기</button><button class="circle" id="fire"><b>✦</b>발사</button></div><div id="toast">조이스틱 이동 · 화면 드래그로 시야 회전</div></div>
+<div id="end"><div class="panel"><h1 id="result">승리</h1><p id="resultText"></p><button id="again">메뉴로 돌아가기</button></div></div>
 
 <script type="importmap">
-{
- "imports":{
-  "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
- }
-}
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js"}}
 </script>
 
 <script type="module">
-import * as THREE from "three";
-import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";
-import * as SkeletonUtils from "three/addons/utils/SkeletonUtils.js";
+import * as THREE from 'three';
+import {GLTFLoader} from 'https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/loaders/GLTFLoader.js';
 
 const $=id=>document.getElementById(id);
+let mode=1,scene,camera,renderer,player,viewRig,modelTemplate=null,modelClips=[],mixerList=[],actors=[],obstacles=[],projectiles=[],fx=[];
+let running=false,round=1,blue=0,red=0,hp=100,shieldHP=0,shieldUntil=0,weaponIndex=0,fireCD=0,jumpV=0,grounded=true,slideT=0,dashT=0,yaw=0,pitch=0,moveX=0,moveY=0,joyId=null,lookId=null,lx=0,ly=0,keys={},roundLock=false,lastTime=0;
 
-let scene,camera,renderer,clock;
-let game=false,mode=1;
-let blue=0,red=0,round=1;
-let health=100;
-let yaw=0,pitch=0;
-let moveX=0,moveY=0;
-let vertical=0;
-let sliding=false;
-let aiming=false;
-let bots=[],mixers=[],pulses=[];
-let characterTemplate=null;
-let characterAnimations=[];
-let currentLook=null;
-let lastX=0,lastY=0;
-let gear=0;
-let roundEnded=false;
-let nextRoundTimer=null;
+const weapons=[
+{name:'펄스 태거',damage:34,speed:65,rate:.28,color:0x6beaff},
+{name:'버스트 태거',damage:18,speed:72,rate:.12,color:0xffd36b},
+{name:'차지 태거',damage:65,speed:55,rate:.8,color:0xb99aff}
+];
 
-const keys={};
-const raycaster=new THREE.Raycaster();
+const solidMeshes=[];
+const mat=(c,r=.75,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const M={
+ground:mat(0x35434a),
+concrete:mat(0x65747b),
+dark:mat(0x202d36),
+blue:mat(0x257da8,.5,.25),
+red:mat(0xa8444d,.5,.2),
+trim:mat(0xb8a47a,.45,.3),
+glass:new THREE.MeshStandardMaterial({color:0x76b9ca,metalness:.55,roughness:.2,transparent:true,opacity:.65}),
+white:mat(0xd6d9d5),
+black:mat(0x161e24)
+};
 
-$("modelInput").addEventListener("change",async e=>{
- const file=e.target.files[0];
- if(!file)return;
+function box(parent,x,y,z,w,h,d,material,solid=false){
+const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
+o.position.set(x,y,z);
+o.castShadow=true;
+o.receiveShadow=true;
+parent.add(o);
+if(solid){
+obstacles.push({x,z,hx:w/2,hz:d/2,top:h,y:y});
+solidMeshes.push(o);
+}
+return o;
+}
 
- $("modelName").textContent="캐릭터 불러오는 중...";
+function addBuilding(x,z,w,d,h){
+const g=new THREE.Group();
+scene.add(g);
+box(g,x,h/2,z,w,h,d,M.concrete,true);
+box(g,x,h+.08,z,w+.18,.16,d+.18,M.dark);
+for(let yy=1.4;yy<h-0.3;yy+=1.8){
+for(let xx=-w/2+.8;xx<w/2-.4;xx+=1.6){
+box(g,x+xx,yy,z-d/2-.012,.75,.9,.025,M.glass);
+}
+}
+box(g,x,h*.65,z+d/2+.03,w*.92,.12,.08,M.trim);
+}
 
- try{
-  const loader=new GLTFLoader();
-  const buffer=await file.arrayBuffer();
+function makeWorld(){
+scene=new THREE.Scene();
+scene.background=new THREE.Color(0x9db5c3);
+scene.fog=new THREE.Fog(0x9db5c3,65,145);
+camera=new THREE.PerspectiveCamera(76,innerWidth/innerHeight,.08,220);
 
-  const gltf=await new Promise((resolve,reject)=>{
-   loader.parse(buffer,"",resolve,reject);
-  });
+renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));
+renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+document.body.appendChild(renderer.domElement);
 
-  characterTemplate=gltf.scene;
-  characterAnimations=gltf.animations;
+scene.add(new THREE.HemisphereLight(0xdceeff,0x414c51,1.7));
 
-  $("modelName").textContent=
-   "불러오기 성공 · 애니메이션 "+characterAnimations.length+"개";
- }catch(err){
-  $("modelName").textContent="파일을 읽지 못했습니다.";
-  console.error(err);
- }
+const sun=new THREE.DirectionalLight(0xfff0d6,2.6);
+sun.position.set(-35,55,25);
+sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);
+sun.shadow.camera.left=-65;
+sun.shadow.camera.right=65;
+sun.shadow.camera.top=65;
+sun.shadow.camera.bottom=-65;
+scene.add(sun);
+
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(130,130),M.ground);
+floor.rotation.x=-Math.PI/2;
+floor.receiveShadow=true;
+scene.add(floor);
+
+// 건물과 골목
+addBuilding(-28,-24,18,18,12);
+addBuilding(28,-24,18,18,15);
+addBuilding(-28,25,20,17,10);
+addBuilding(28,25,20,17,13);
+addBuilding(0,-42,22,12,8);
+addBuilding(0,42,22,12,9);
+
+// 골목 벽과 엄폐물
+for(const [x,z,w,d,h] of [
+[-12,0,2,26,3],[12,0,2,26,3],
+[0,-12,25,2,3],[0,12,25,2,3],
+[-18,-8,7,3,2],[18,8,7,3,2],
+[-5,-28,9,3,2],[6,28,9,3,2],
+[-40,0,2,65,5],[40,0,2,65,5],
+[0,-50,80,2,5],[0,50,80,2,5]
+]){
+box(scene,x,h/2,z,w,h,d,M.concrete,true);
+}
+
+// 상자
+for(const [x,z] of [
+[-8,-5],[8,5],[-8,5],[8,-5],
+[-20,0],[20,0],[0,-34],[0,34]
+]){
+box(scene,x,.8,z,2.8,1.6,2.8,M.dark,true);
+box(scene,x,1.62,z,2.9,.12,2.9,M.trim);
+}
+
+// 먼 배경 건물
+for(let i=0;i<18;i++){
+const a=i*Math.PI*2/18,r=58,h=7+(i%4)*3;
+box(scene,Math.cos(a)*r,h/2,Math.sin(a)*r,5,h,5,M.dark);
+}
+}
+
+function makeProceduralActor(team,x,z){
+const root=new THREE.Group();
+root.position.set(x,0,z);
+scene.add(root);
+
+const body=new THREE.Group();
+root.add(body);
+
+const skin=mat(0xb98d70);
+const cloth=team==='blue'?M.blue:M.red;
+
+const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.36,.65,5,10),cloth);
+torso.position.y=1.15;
+torso.castShadow=true;
+body.add(torso);
+
+const head=new THREE.Mesh(new THREE.SphereGeometry(.22,16,12),skin);
+head.position.y=1.83;
+head.castShadow=true;
+body.add(head);
+
+const legs=[];
+for(const s of [-1,1]){
+const leg=new THREE.Group();
+leg.position.set(s*.17,.72,0);
+body.add(leg);
+
+const thigh=new THREE.Mesh(new THREE.CapsuleGeometry(.12,.38,4,8),M.dark);
+thigh.position.y=-.24;
+leg.add(thigh);
+
+box(leg,0,-.49,-.08,.23,.15,.34,M.black);
+legs.push(leg);
+
+const arm=new THREE.Group();
+arm.position.set(s*.42,1.45,0);
+body.add(arm);
+
+const sleeve=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.35,4,8),cloth);
+sleeve.rotation.z=s*.18;
+sleeve.position.y=-.23;
+arm.add(sleeve);
+
+const hand=new THREE.Mesh(new THREE.SphereGeometry(.1,12,10),skin);
+hand.position.y=-.47;
+arm.add(hand);
+}
+
+root.userData={
+team,body,legs,hp:100,alive:true,
+cool:Math.random(),phase:Math.random()*6,
+slide:0,jump:0,shield:0,procedural:true
+};
+return root;
+}
+
+function addActor(team,x,z){
+let a;
+if(modelTemplate){
+a=modelTemplate.clone(true);
+a.position.set(x,0,z);
+a.scale.setScalar(1.65);
+scene.add(a);
+
+let mix=null,actions={};
+if(modelClips.length){
+mix=new THREE.AnimationMixer(a);
+for(const clip of modelClips){
+const key=clip.name.toLowerCase();
+actions[key]=mix.clipAction(clip);
+}
+const idleKey=Object.keys(actions).find(k=>/idle|stand|breath/.test(k))||Object.keys(actions)[0];
+if(idleKey)actions[idleKey].play();
+mixerList.push(mix);
+}
+a.userData={
+team,hp:100,alive:true,cool:Math.random(),
+phase:Math.random()*6,slide:0,jump:0,shield:0,
+procedural:false,mix,actions,
+currentAction:Object.keys(actions).find(k=>/idle|stand|breath/.test(k))||Object.keys(actions)[0]
+};
+}else{
+a=makeProceduralActor(team,x,z);
+}
+actors.push(a);
+return a;
+}
+
+function createPlayerView(){
+viewRig=new THREE.Group();
+camera.add(viewRig);
+
+const armMat=mat(0x263c50);
+const glove=mat(0x9c795f);
+const metal=mat(0x26313b,.3,.8);
+
+const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.48,5,10),armMat);
+arm.position.set(.38,-.34,-.72);
+arm.rotation.z=-.48;
+viewRig.add(arm);
+
+const hand=new THREE.Mesh(new THREE.SphereGeometry(.115,16,12),glove);
+hand.position.set(.43,-.13,-.95);
+viewRig.add(hand);
+
+const device=new THREE.Mesh(new THREE.BoxGeometry(.2,.14,.4),metal);
+device.position.set(.42,-.12,-1.12);
+viewRig.add(device);
+
+const core=new THREE.Mesh(new THREE.SphereGeometry(.065,16,12),new THREE.MeshBasicMaterial({color:0x6beaff}));
+core.position.set(.42,-.1,-1.34);
+viewRig.add(core);
+}
+
+function resetRound(){
+actors.forEach(a=>scene.remove(a));
+actors=[];
+hp=100;
+shieldHP=0;
+shieldUntil=0;
+
+$('hp').style.width='100%';
+$('hpnum').textContent='100';
+
+player={pos:new THREE.Vector3(0,0,34),vel:new THREE.Vector3()};
+camera.position.set(0,1.68,34);
+yaw=0;
+pitch=0;
+
+if(mode===1){
+addActor('red',0,-34);
+}else{
+addActor('blue',-4,30);
+addActor('red',-5,-34);
+addActor('red',5,-34);
+}
+
+$('round').textContent=`ROUND ${round} / 5`;
+$('score').textContent=`BLUE ${blue} : ${red} RED`;
+roundLock=false;
+}
+
+function setMode(n){
+mode=n;
+$('m1').classList.toggle('selected',n===1);
+$('m2').classList.toggle('selected',n===2);
+}
+$('m1').onclick=()=>setMode(1);
+$('m2').onclick=()=>setMode(2);
+
+$('modelPick').addEventListener('change',async e=>{
+const f=e.target.files[0];
+if(!f)return;
+try{
+const url=URL.createObjectURL(f);
+const gltf=await new GLTFLoader().loadAsync(url);
+modelTemplate=gltf.scene;
+modelClips=gltf.animations||[];
+$('modelStatus').textContent=`모델 불러옴 · 애니메이션 ${modelClips.length}개`;
+}catch(err){
+$('modelStatus').textContent='모델을 읽지 못했습니다. GLB 파일을 확인하세요.';
+console.error(err);
+}
 });
 
-function makeMaterial(color,roughness=.8){
- return new THREE.MeshStandardMaterial({color,roughness});
+function start(){
+if(running)return;
+if(!renderer)makeWorld();
+$('menu').style.display='none';
+$('end').style.display='none';
+$('hud').style.display='block';
+$('controls').style.display='block';
+if(!viewRig)createPlayerView();
+running=true;
+round=1;
+blue=0;
+red=0;
+resetRound();
+lastTime=performance.now();
+requestAnimationFrame(loop);
 }
 
-function box(x,y,z,w,h,d,color){
- const m=new THREE.Mesh(
-  new THREE.BoxGeometry(w,h,d),
-  makeMaterial(color)
- );
- m.position.set(x,y,z);
- m.castShadow=true;
- m.receiveShadow=true;
- scene.add(m);
- return m;
+$('start').onclick=start;
+$('again').onclick=()=>{
+running=false;
+$('end').style.display='none';
+$('menu').style.display='flex';
+$('hud').style.display='none';
+$('controls').style.display='none';
+};
+
+function collides(x,z,r=.42){
+for(const o of obstacles){
+if(Math.abs(x-o.x)<o.hx+r&&Math.abs(z-o.z)<o.hz+r)return true;
+}
+return false;
 }
 
-function setup(){
- scene=new THREE.Scene();
- scene.background=new THREE.Color(0x91a9bd);
- scene.fog=new THREE.Fog(0x91a9bd,45,110);
-
- camera=new THREE.PerspectiveCamera(
-  78,innerWidth/innerHeight,.1,180
- );
- camera.rotation.order="YXZ";
-
- renderer=new THREE.WebGLRenderer({antialias:true});
- renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
- renderer.setSize(innerWidth,innerHeight);
- renderer.shadowMap.enabled=true;
- renderer.shadowMap.type=THREE.PCFSoftShadowMap;
- renderer.outputColorSpace=THREE.SRGBColorSpace;
-
- document.body.appendChild(renderer.domElement);
-
- clock=new THREE.Clock();
-
- scene.add(new THREE.HemisphereLight(0xdceaff,0x3c4650,2));
-
- const sun=new THREE.DirectionalLight(0xffffff,2.2);
- sun.position.set(-20,30,10);
- sun.castShadow=true;
- sun.shadow.mapSize.set(1024,1024);
- scene.add(sun);
-
- const floor=new THREE.Mesh(
-  new THREE.PlaneGeometry(100,100),
-  makeMaterial(0x65717a)
- );
- floor.rotation.x=-Math.PI/2;
- floor.receiveShadow=true;
- scene.add(floor);
-
- const grid=new THREE.GridHelper(100,50,0x9baeb9,0x77858d);
- grid.position.y=.015;
- scene.add(grid);
-
- // 경기장 경계
- box(0,4,-49,100,8,2,0x344957);
- box(0,4,49,100,8,2,0x344957);
- box(-49,4,0,2,8,100,0x344957);
- box(49,4,0,2,8,100,0x344957);
-
- // 엄폐물과 구조물
- box(0,1,-8,8,2,4,0x87939a);
- box(0,1,8,8,2,4,0x87939a);
- box(-13,1,0,4,2,10,0x687983);
- box(13,1,0,4,2,10,0x687983);
-
- box(-23,1,-20,9,2,4,0x566a77);
- box(23,1,20,9,2,4,0x566a77);
- box(23,1,-20,9,2,4,0x566a77);
- box(-23,1,20,9,2,4,0x566a77);
-
- for(let i=-2;i<=2;i++){
-  box(i*13,.8,-33,3,1.6,3,0x82919a);
-  box(i*13,.8,33,3,1.6,3,0x82919a);
- }
-}
-
-function createFallbackCharacter(team){
- const group=new THREE.Group();
- const color=team==="red"?0xc84f58:0x438bd2;
-
- const torso=new THREE.Mesh(
-  new THREE.CapsuleGeometry(.35,.65,5,10),
-  makeMaterial(color)
- );
- torso.position.y=1.15;
- group.add(torso);
-
- const head=new THREE.Mesh(
-  new THREE.SphereGeometry(.25,16,12),
-  makeMaterial(0xd8b89b)
- );
- head.position.y=1.85;
- group.add(head);
-
- const legs=[];
- for(const side of [-1,1]){
-  const leg=new THREE.Mesh(
-   new THREE.CapsuleGeometry(.12,.55,4,8),
-   makeMaterial(0x273747)
-  );
-  leg.position.set(side*.18,.45,0);
-  group.add(leg);
-  legs.push(leg);
- }
-
- group.userData.legs=legs;
- return group;
-}
-
-function createCharacter(team){
- let model;
-
- if(characterTemplate){
-  model=SkeletonUtils.clone(characterTemplate);
-
-  const bounds=new THREE.Box3().setFromObject(model);
-  const size=bounds.getSize(new THREE.Vector3());
-  const scale=1.8/Math.max(size.y,.01);
-
-  model.scale.setScalar(scale);
-
-  const newBounds=new THREE.Box3().setFromObject(model);
-  model.position.y-=newBounds.min.y;
- }else{
-  model=createFallbackCharacter(team);
- }
-
- model.traverse(o=>{
-  if(o.isMesh){
-   o.castShadow=true;
-   o.receiveShadow=true;
-  }
- });
-
- const root=new THREE.Group();
- root.add(model);
-
- let mixer=null;
- let actions={};
- let active=null;
-
- if(characterTemplate&&characterAnimations.length){
-  mixer=new THREE.AnimationMixer(model);
-
-  characterAnimations.forEach(clip=>{
-   const name=clip.name.toLowerCase();
-   let type="idle";
-
-   if(name.includes("run"))type="run";
-   else if(name.includes("walk"))type="walk";
-   else if(name.includes("jump"))type="jump";
-   else if(name.includes("idle"))type="idle";
-
-   if(!actions[type])actions[type]=mixer.clipAction(clip);
-  });
-
-  if(!actions.idle&&characterAnimations[0]){
-   actions.idle=mixer.clipAction(characterAnimations[0]);
-  }
-
-  if(actions.idle){
-   active=actions.idle;
-   active.play();
-  }
-
-  mixers.push(mixer);
- }
-
- root.userData={
-  team,
-  hp:100,
-  mixer,
-  actions,
-  active,
-  cooldown:Math.random(),
-  moving:false
- };
-
- scene.add(root);
- return root;
-}
-
-function setAnimation(bot,name){
- const data=bot.userData;
- if(!data.actions)return;
-
- const next=data.actions[name]||data.actions.idle;
- if(!next||next===data.active)return;
-
- next.reset();
- next.fadeIn(.2);
- next.play();
-
- if(data.active)data.active.fadeOut(.2);
- data.active=next;
-}
-
-function startGame(m){
- mode=m;
- $("menu").style.display="none";
- $("exit").style.display="block";
-
- if(!renderer){
-  setup();
- }else{
-  scene.clear();
-  mixers=[];
-  bots=[];
-  pulses=[];
-  setup();
- }
-
- game=true;
- blue=0;
- red=0;
- round=1;
- startRound();
- clock.start();
- animate();
-}
-
-function startRound(){
- roundEnded=false;
- health=100;
- $("hpText").textContent=100;
- $("healthFill").style.width="100%";
- $("message").textContent="";
-
- bots.forEach(b=>scene.remove(b));
- bots=[];
- mixers=[];
-
- const enemies=mode===1?1:2;
- const allies=mode===1?0:1;
-
- for(let i=0;i<enemies;i++){
-  const b=createCharacter("red");
-  b.position.set((i-(enemies-1)/2)*8,0,-15-i*4);
-  bots.push(b);
- }
-
- for(let i=0;i<allies;i++){
-  const b=createCharacter("blue");
-  b.position.set(-5+i*10,0,25);
-  bots.push(b);
- }
-
- camera.position.set(0,1.7,35);
- yaw=0;
- pitch=0;
- updateHUD();
-}
-
-function updateHUD(){
- $("score").textContent=`BLUE ${blue} : ${red} RED`;
- $("round").textContent=`ROUND ${round} · ${mode} VS ${mode}`;
-}
-
-function endRound(winner){
- if(roundEnded)return;
- roundEnded=true;
-
- if(winner==="blue")blue++;
- else red++;
-
- updateHUD();
-
- if(blue>=5||red>=5){
-  $("message").textContent=blue>=5?"VICTORY!":"DEFEAT";
-  setTimeout(()=>{
-   game=false;
-   $("menu").style.display="flex";
-   $("exit").style.display="none";
-  },2500);
-  return;
- }
-
- $("message").textContent=winner==="blue"?"ROUND WON":"ROUND LOST";
-
- setTimeout(()=>{
-  if(game){
-   round++;
-   startRound();
-  }
- },1800);
-}
-
-function playerDamage(n){
- if(roundEnded)return;
- health=Math.max(0,health-n);
- $("hpText").textContent=health;
- $("healthFill").style.width=health+"%";
- if(health<=0)endRound("red");
-}
-
-function botDamage(bot,n){
- if(!bot||bot.userData.hp<=0)return;
-
- bot.userData.hp-=n;
-
- if(bot.userData.hp<=0){
-  const team=bot.userData.team;
-  scene.remove(bot);
-  bots=bots.filter(b=>b!==bot);
-
-  const remaining=bots.filter(b=>b.userData.team===team);
-
-  if(remaining.length===0){
-   endRound(team==="red"?"blue":"red");
-  }
- }
-}
-
-// 플레이어의 태그 펄스
-function tag(){
- if(!game||roundEnded)return;
-
- const direction=new THREE.Vector3();
- camera.getWorldDirection(direction);
-
- raycaster.set(camera.position,direction);
- raycaster.far=35;
-
- const targets=[];
-
- bots.forEach(b=>{
-  if(b.userData.team==="red"){
-   b.traverse(o=>{
-    if(o.isMesh)targets.push(o);
-   });
-  }
- });
-
- const hits=raycaster.intersectObjects(targets,false);
-
- if(hits.length){
-  let object=hits[0].object;
-
-  while(object.parent&&!object.parent.userData.team){
-   object=object.parent;
-  }
-
-  if(object.parent&&object.parent.userData.team){
-   botDamage(object.parent,35);
-  }
- }
-}
-
-function jump(){
- if(camera.position.y<1.72)return;
- vertical=7;
-}
-
-function dash(){
- const dir=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
- camera.position.addScaledVector(dir,3);
-}
-
-function slide(){
- sliding=true;
- setTimeout(()=>sliding=false,650);
+function moveWithCollision(pos,dx,dz,r=.42){
+let nx=pos.x+dx;
+if(!collides(nx,pos.z,r))pos.x=nx;
+let nz=pos.z+dz;
+if(!collides(pos.x,nz,r))pos.z=nz;
+pos.x=THREE.MathUtils.clamp(pos.x,-38,38);
+pos.z=THREE.MathUtils.clamp(pos.z,-48,48);
 }
 
 function updatePlayer(dt){
- const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
- const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
+const fwd=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
+const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
 
- const move=new THREE.Vector3();
- move.addScaledVector(forward,-moveY);
- move.addScaledVector(right,moveX);
+let x=moveX,y=moveY;
 
- if(move.length()>1)move.normalize();
+if(keys.KeyW||keys.ArrowUp)y-=1;
+if(keys.KeyS||keys.ArrowDown)y+=1;
+if(keys.KeyA||keys.ArrowLeft)x-=1;
+if(keys.KeyD||keys.ArrowRight)x+=1;
 
- const speed=sliding?8:5.5;
- camera.position.addScaledVector(move,speed*dt);
+const l=Math.hypot(x,y);
+if(l>1){x/=l;y/=l;}
 
- vertical-=18*dt;
- camera.position.y+=vertical*dt;
+const dir=right.multiplyScalar(x).add(fwd.multiplyScalar(-y));
+const speed=slideT>0?8:dashT>0?13:6;
 
- if(camera.position.y<1.7){
-  camera.position.y=1.7;
-  vertical=0;
- }
+moveWithCollision(
+player.pos,
+dir.x*speed*dt*(dashT>0?1.7:1),
+dir.z*speed*dt*(dashT>0?1.7:1)
+);
 
- camera.position.x=THREE.MathUtils.clamp(camera.position.x,-45,45);
- camera.position.z=THREE.MathUtils.clamp(camera.position.z,-45,45);
+if(slideT>0)slideT=Math.max(0,slideT-dt);
+if(dashT>0)dashT=Math.max(0,dashT-dt);
 
- camera.rotation.set(pitch,yaw,0,"YXZ");
+jumpV-=14*dt;
+player.pos.y=Math.max(0,player.pos.y+jumpV*dt);
+
+if(player.pos.y===0){
+jumpV=0;
+grounded=true;
+}else{
+grounded=false;
 }
 
-function updateBots(dt){
- bots.forEach(bot=>{
-  const data=bot.userData;
-  if(data.hp<=0)return;
-
-  let target;
-
-  if(data.team==="red"){
-   target=camera.position.clone();
-  }else{
-   const enemies=bots.filter(b=>b.userData.team==="red");
-   if(!enemies.length)return;
-
-   enemies.sort((a,b)=>
-    a.position.distanceTo(bot.position)-
-    b.position.distanceTo(bot.position)
-   );
-
-   target=enemies[0].position.clone();
-  }
-
-  const diff=target.clone().sub(bot.position);
-  diff.y=0;
-  const dist=diff.length();
-
-  if(dist>.01){
-   diff.normalize();
-
-   const angle=Math.atan2(diff.x,diff.z);
-   bot.rotation.y=THREE.MathUtils.lerp(
-    bot.rotation.y,angle,Math.min(1,dt*5)
-   );
-  }
-
-  if(dist>4){
-   bot.position.addScaledVector(
-    diff,data.team==="red"?3.2*dt:2.7*dt
-   );
-   setAnimation(bot,"run");
-  }else{
-   setAnimation(bot,"idle");
-  }
-
-  if(data.team==="red"){
-   data.cooldown-=dt;
-
-   if(dist<5&&data.cooldown<=0){
-    data.cooldown=1.2;
-    playerDamage(8);
-   }
-  }
-
-  if(data.mixer)data.mixer.update(dt);
- });
+camera.position.set(player.pos.x,1.68+player.pos.y,player.pos.z);
+camera.rotation.order='YXZ';
+camera.rotation.set(pitch,yaw,0);
+camera.fov=aiming?49:76;
+camera.updateProjectionMatrix();
 }
 
-function animate(){
- if(!game)return;
+let aiming=false;
 
- requestAnimationFrame(animate);
+function updateAI(dt){
+for(const a of actors){
+const u=a.userData;
+if(!u.alive)continue;
 
- const dt=Math.min(clock.getDelta(),.04);
+u.phase+=dt;
+u.cool-=dt;
 
- if(!roundEnded){
-  updatePlayer(dt);
-  updateBots(dt);
- }
+const isRed=u.team==='red';
+let target;
 
- renderer.render(scene,camera);
+if(isRed){
+target=camera.position;
+}else{
+const enemy=actors.find(v=>v.userData.team==='red'&&v.userData.alive);
+if(!enemy)continue;
+target=enemy.position;
 }
 
-// 원형 버튼
-function bind(id,fn){
- $(id).addEventListener("pointerdown",e=>{
-  e.preventDefault();
-  fn();
- });
+const dx=target.x-a.position.x;
+const dz=target.z-a.position.z;
+const d=Math.hypot(dx,dz);
+
+if(d>3.8){
+let vx=dx/d,vz=dz/d;
+
+if(Math.random()<.003){
+u.slide=.55;
+u.jump=.4;
 }
 
-bind("tag",tag);
-bind("jump",jump);
-bind("dash",dash);
-bind("slide",slide);
+const pace=u.slide>0?7:u.jump>0?4:3.3;
+let mx=vx*pace*dt,mz=vz*pace*dt;
 
-bind("aim",()=>{
- aiming=!aiming;
- camera.fov=aiming?50:78;
- camera.updateProjectionMatrix();
-});
+if(u.slide>0)u.slide-=dt;
+if(u.jump>0)u.jump-=dt;
 
-bind("swap",()=>{
- gear=(gear+1)%2;
- $("swap").textContent=gear===0?"MODE":"MODE 2";
-});
+a.position.y=u.jump>0?Math.sin((u.jump/.4)*Math.PI)*.9:0;
 
-// 이동 조이스틱
-const stick=$("stick");
-const knob=$("knob");
-let stickId=null;
+const old=a.position.clone();
+let nx=a.position.x+mx,nz=a.position.z+mz;
 
-stick.addEventListener("pointerdown",e=>{
- stickId=e.pointerId;
- stick.setPointerCapture(e.pointerId);
- moveStick(e);
-});
-
-stick.addEventListener("pointermove",e=>{
- if(e.pointerId===stickId)moveStick(e);
-});
-
-function moveStick(e){
- const r=stick.getBoundingClientRect();
- let x=e.clientX-r.left-r.width/2;
- let y=e.clientY-r.top-r.height/2;
- const max=35;
- const len=Math.hypot(x,y);
-
- if(len>max){
-  x=x/len*max;
-  y=y/len*max;
- }
-
- knob.style.left=(34+x)+"px";
- knob.style.top=(34+y)+"px";
- moveX=x/max;
- moveY=y/max;
+if(!collides(nx,nz,.4)){
+a.position.x=nx;
+a.position.z=nz;
+}else if(!collides(a.position.x+mz,a.position.z-mx,.4)){
+a.position.x+=mz;
+a.position.z-=mx;
 }
 
-function resetStick(){
- stickId=null;
- moveX=0;
- moveY=0;
- knob.style.left="34px";
- knob.style.top="34px";
+a.rotation.y=Math.atan2(dx,dz);
+
+if(u.mix&&u.actions){
+const runKey=Object.keys(u.actions).find(k=>/run|walk|move/.test(k));
+if(runKey&&u.currentAction!==runKey){
+const old=u.actions[u.currentAction];
+if(old)old.fadeOut(.15);
+u.actions[runKey].reset().fadeIn(.15).play();
+u.currentAction=runKey;
+}
 }
 
-stick.addEventListener("pointerup",resetStick);
-stick.addEventListener("pointercancel",resetStick);
+if(u.procedural){
+u.body.position.y=Math.abs(Math.sin(u.phase*7))*.045;
+u.legs.forEach((leg,i)=>leg.rotation.x=Math.sin(u.phase*7+i*Math.PI)*.45);
+}
+}
 
-// 화면을 드래그해 시점 회전
-document.addEventListener("pointerdown",e=>{
- if(!game||e.target.closest(".circle"))return;
- if(e.clientX<innerWidth*.35)return;
+if(d<30&&u.cool<=0){
+u.cool=isRed?1.25+Math.random()*.6:1.8+Math.random();
+if(isRed&&Math.random()<.65){
+damagePlayer(8);
+}else if(!isRed){
+const enemy=actors.find(v=>v.userData.team==='red'&&v.userData.alive);
+if(enemy&&d<28)enemy.userData.hp-=9;
+}
+}
+}
 
- currentLook=e.pointerId;
- lastX=e.clientX;
- lastY=e.clientY;
+for(const a of actors){
+if(a.userData.team==='red'&&a.userData.hp<=0){
+a.userData.alive=false;
+a.visible=false;
+}
+}
+
+if(!actors.some(a=>a.userData.team==='red'&&a.userData.alive))endRound(true);
+}
+
+function damagePlayer(n){
+if(Date.now()<shieldUntil&&shieldHP>0){
+shieldHP=Math.max(0,shieldHP-n*1.8);
+$('status').textContent=`방어막 ${Math.ceil(shieldHP)}`;
+return;
+}
+hp=Math.max(0,hp-n);
+$('hp').style.width=hp+'%';
+$('hpnum').textContent=hp;
+if(hp<=0)endRound(false);
+}
+
+function fire(){
+if(!running||fireCD>0||roundLock)return;
+
+const w=weapons[weaponIndex];
+fireCD=w.rate;
+
+const origin=camera.position.clone();
+const direction=camera.getWorldDirection(new THREE.Vector3());
+const ray=new THREE.Raycaster(origin,direction,0,85);
+const wallHits=ray.intersectObjects(solidMeshes,false);
+
+let wallDist=wallHits.length?wallHits[0].distance:85;
+let target=null,best=wallDist;
+
+for(const a of actors){
+if(a.userData.team!=='red'||!a.userData.alive)continue;
+
+const center=a.position.clone().add(new THREE.Vector3(0,1.05,0));
+const to=center.clone().sub(origin);
+const along=to.dot(direction);
+
+if(along<=0||along>best)continue;
+
+const closest=origin.clone().addScaledVector(direction,along);
+if(closest.distanceTo(center)<.72){
+best=along;
+target=a;
+}
+}
+
+if(target){
+target.userData.hp-=w.damage;
+if(target.userData.hp<=0){
+target.userData.alive=false;
+target.visible=false;
+}
+
+const glow=new THREE.PointLight(w.color,4,3);
+glow.position.copy(target.position).add(new THREE.Vector3(0,1,0));
+scene.add(glow);
+fx.push({obj:glow,t:.12});
+}
+}
+
+function endRound(win){
+if(roundLock||!running)return;
+roundLock=true;
+
+if(win)blue++;
+else red++;
+
+$('score').textContent=`BLUE ${blue} : ${red} RED`;
+
+setTimeout(()=>{
+if(!running)return;
+
+if(round>=5||blue>=3||red>=3){
+running=false;
+$('result').textContent=blue>red?'BLUE TEAM WIN':'RED TEAM WIN';
+$('resultText').textContent=`최종 점수 ${blue} : ${red}`;
+$('end').style.display='flex';
+}else{
+round++;
+resetRound();
+}
+},1100);
+}
+
+function press(id,down){
+$(id).classList.toggle('down',down);
+}
+
+function bindHold(id,onDown,onUp){
+const el=$(id);
+el.addEventListener('pointerdown',e=>{
+e.preventDefault();
+el.setPointerCapture(e.pointerId);
+press(id,true);
+onDown();
 });
-
-document.addEventListener("pointermove",e=>{
- if(currentLook!==e.pointerId||!game)return;
-
- const dx=e.clientX-lastX;
- const dy=e.clientY-lastY;
-
- lastX=e.clientX;
- lastY=e.clientY;
-
- yaw-=dx*.004;
- pitch=THREE.MathUtils.clamp(
-  pitch-dy*.004,-1.35,1.35
- );
-});
-
-document.addEventListener("pointerup",e=>{
- if(currentLook===e.pointerId)currentLook=null;
-});
-
-// PC 조작
-document.addEventListener("keydown",e=>{
- keys[e.code]=true;
-
- if(e.code==="Space")jump();
- if(e.code==="ShiftLeft")slide();
- if(e.code==="KeyQ")dash();
- if(e.code==="KeyF")tag();
-});
-
-document.addEventListener("keyup",e=>{
- keys[e.code]=false;
-});
-
-addEventListener("resize",()=>{
- if(!camera||!renderer)return;
-
- camera.aspect=innerWidth/innerHeight;
- camera.updateProjectionMatrix();
- renderer.setSize(innerWidth,innerHeight);
-});
-
-window.backToMenu=()=>{
- game=false;
- $("menu").style.display="flex";
- $("exit").style.display="none";
- $("message").textContent="";
+const up=e=>{
+press(id,false);
+onUp?.();
 };
+el.addEventListener('pointerup',up);
+el.addEventListener('pointercancel',up);
+el.addEventListener('lostpointercapture',up);
+}
 
-window.startGame=startGame;
+bindHold('jump',()=>{
+if(grounded){
+jumpV=6.2;
+grounded=false;
+}
+});
+bindHold('slide',()=>slideT=.65);
+bindHold('dash',()=>dashT=.22);
+bindHold('shield',()=>{
+shieldHP=55;
+shieldUntil=Date.now()+2600;
+$('status').textContent='방어막 활성화';
+setTimeout(()=>{
+if(Date.now()>=shieldUntil)$('status').textContent='방어막 준비';
+},2650);
+});
+bindHold('fire',fire);
+bindHold('weapon',()=>{
+weaponIndex=(weaponIndex+1)%weapons.length;
+$('status').textContent='장비: '+weapons[weaponIndex].name;
+});
 
+const joy=$('joy'),knob=$('knob');
+
+joy.addEventListener('pointerdown',e=>{
+e.preventDefault();
+joyId=e.pointerId;
+joy.setPointerCapture(e.pointerId);
+joyMove(e);
+});
+
+joy.addEventListener('pointermove',e=>{
+if(e.pointerId===joyId)joyMove(e);
+});
+
+function joyMove(e){
+const r=joy.getBoundingClientRect();
+let x=e.clientX-r.left-r.width/2;
+let y=e.clientY-r.top-r.height/2;
+const max=43,l=Math.hypot(x,y);
+
+if(l>max){
+x=x/l*max;
+y=y/l*max;
+}
+
+moveX=x/max;
+moveY=y/max;
+knob.style.left=`calc(50% + ${x}px)`;
+knob.style.top=`calc(50% + ${y}px)`;
+}
+
+function joyEnd(e){
+if(e.pointerId!==joyId)return;
+joyId=null;
+moveX=moveY=0;
+knob.style.left='50%';
+knob.style.top='50%';
+}
+
+joy.addEventListener('pointerup',joyEnd);
+joy.addEventListener('pointercancel',joyEnd);
+
+const look=$('look');
+
+look.addEventListener('pointerdown',e=>{
+lookId=e.pointerId;
+lx=e.clientX;
+ly=e.clientY;
+look.setPointerCapture(e.pointerId);
+});
+
+look.addEventListener('pointermove',e=>{
+if(e.pointerId!==lookId)return;
+
+const dx=e.clientX-lx;
+const dy=e.clientY-ly;
+
+lx=e.clientX;
+ly=e.clientY;
+
+yaw-=dx*.004;
+pitch=THREE.MathUtils.clamp(pitch-dy*.0035,-1.25,1.25);
+});
+
+function lookEnd(e){
+if(e.pointerId===lookId)lookId=null;
+}
+
+look.addEventListener('pointerup',lookEnd);
+look.addEventListener('pointercancel',lookEnd);
+
+window.addEventListener('keydown',e=>{
+keys[e.code]=true;
+if(e.code==='Space'&&grounded){
+jumpV=6.2;
+grounded=false;
+}
+if(e.code==='KeyF')fire();
+if(e.code==='KeyQ')weaponIndex=(weaponIndex+1)%weapons.length;
+});
+
+window.addEventListener('keyup',e=>keys[e.code]=false);
+window.addEventListener('contextmenu',e=>e.preventDefault());
+
+window.addEventListener('resize',()=>{
+if(!renderer)return;
+camera.aspect=innerWidth/innerHeight;
+camera.updateProjectionMatrix();
+renderer.setSize(innerWidth,innerHeight);
+});
+
+function loop(now){
+if(!running)return;
+requestAnimationFrame(loop);
+
+const dt=Math.min((now-lastTime)/1000,.04);
+lastTime=now;
+
+updatePlayer(dt);
+updateAI(dt);
+
+for(const m of mixerList)m.update(dt);
+
+for(let i=fx.length-1;i>=0;i--){
+fx[i].t-=dt;
+fx[i].obj.intensity*=.82;
+if(fx[i].t<=0){
+scene.remove(fx[i].obj);
+fx.splice(i,1);
+}
+}
+
+renderer.render(scene,camera);
+}
 </script>
 </body>
 </html>
