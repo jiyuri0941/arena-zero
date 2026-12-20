@@ -32,7 +32,7 @@ button.selected{background:#e6edf4;color:#182433}
  border:2px solid #ffffff99;background:#ffffff20;pointer-events:auto;touch-action:none
 }
 #stick{
- position:absolute;width:52px;height:52px;border-radius:50%;left:38px;top:38px;
+ position:absolute;width:52px;height:52px;border-radius:50%;left:40px;top:40px;
  background:#ffffff88;border:2px solid white
 }
 .actions{position:absolute;right:18px;bottom:22px;display:grid;grid-template-columns:repeat(2,68px);gap:10px;pointer-events:auto}
@@ -43,9 +43,6 @@ button.selected{background:#e6edf4;color:#182433}
 #lookHint{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);color:#ffffff99;font-size:11px;white-space:nowrap}
 #crosshair{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);color:white;font-size:24px;z-index:2;pointer-events:none}
 #notice{position:fixed;top:15px;left:50%;transform:translateX(-50%);color:white;z-index:4;font-weight:bold;text-shadow:1px 2px 4px black}
-@media (orientation:portrait){
- #menu:after{content:"화면을 가로로 돌려주세요.";position:absolute;bottom:20px;color:white}
-}
 </style>
 </head>
 <body>
@@ -88,7 +85,7 @@ button.selected{background:#e6edf4;color:#182433}
 import * as THREE from
 'https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js';
 
-/* ---------------- 기본 설정 ---------------- */
+/* 기본 설정 */
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x91a9bc);
@@ -124,7 +121,7 @@ const mat=(color,roughness=0.85)=>new THREE.MeshStandardMaterial({
  color,roughness
 });
 
-/* ---------------- 맵 ---------------- */
+/* 맵 */
 
 const floor=new THREE.Mesh(
  new THREE.PlaneGeometry(120,120),
@@ -158,10 +155,9 @@ function building(x,z,w,d,h){
  box(x,h/2,z,w,h,d,0x9aa5ad);
  box(x,h+0.15,z,w+0.25,0.3,d+0.25,0x435365,false);
 
- // 창문
  for(let side=-1;side<=1;side+=2){
   for(let i=-1;i<=1;i++){
-   const windowMesh=box(
+   box(
     x+i*w*0.27,h*0.57,z+side*(d/2+0.015),
     w*0.16,h*0.2,0.04,0x334e68,false
    );
@@ -174,7 +170,6 @@ building(18,-16,13,11,10);
 building(-19,18,11,12,7);
 building(19,18,12,10,9);
 
-// 벽과 엄폐물
 box(0,2,-29,60,4,1,0x586a7b);
 box(0,2,29,60,4,1,0x586a7b);
 box(-29,2,0,1,4,60,0x586a7b);
@@ -187,7 +182,7 @@ box(12,1,-10,5,2,5,0x77838d);
 box(0,1,18,7,2,3,0x77838d);
 box(0,1,-18,7,2,3,0x77838d);
 
-/* ---------------- 캐릭터 ---------------- */
+/* 블록형 캐릭터 */
 
 function makeCharacter(color,skin=0xf0c7a1){
  const root=new THREE.Group();
@@ -206,24 +201,19 @@ function makeCharacter(color,skin=0xf0c7a1){
   return m;
  }
 
- // 몸통
  const torso=new THREE.Group();
  torso.position.y=1.25;
  torso.add(part(0.85,0.9,0.42,bodyMat,0,0,0));
  root.add(torso);
 
- // 머리
  const head=new THREE.Group();
  head.position.y=2.05;
  head.add(part(0.66,0.66,0.66,skinMat,0,0,0));
-
- // 얼굴
  head.add(part(0.09,0.07,0.025,darkMat,-0.16,0.04,-0.34));
  head.add(part(0.09,0.07,0.025,darkMat,0.16,0.04,-0.34));
  head.add(part(0.23,0.035,0.025,darkMat,0,-0.15,-0.34));
  root.add(head);
 
- // 팔
  const arms=[];
  for(const side of [-1,1]){
   const pivot=new THREE.Group();
@@ -233,7 +223,6 @@ function makeCharacter(color,skin=0xf0c7a1){
   arms.push(pivot);
  }
 
- // 다리
  const legs=[];
  for(const side of [-1,1]){
   const pivot=new THREE.Group();
@@ -248,7 +237,7 @@ function makeCharacter(color,skin=0xf0c7a1){
  return root;
 }
 
-/* ---------------- 충돌 ---------------- */
+/* 충돌 */
 
 const PLAYER_RADIUS=0.43;
 
@@ -271,7 +260,7 @@ function moveWithCollision(obj,dx,dz,r=PLAYER_RADIUS){
  if(!blocked(obj.position.x,nz,r))obj.position.z=nz;
 }
 
-/* ---------------- 플레이어 ---------------- */
+/* 플레이어 */
 
 const player={
  x:0,z:23,y:0,
@@ -288,15 +277,12 @@ const playerModel=makeCharacter(0x2878e8);
 scene.add(playerModel);
 playerModel.position.set(player.x,0,player.z);
 
-// 1인칭에서는 머리와 몸통을 숨기고 팔만 표시
 playerModel.userData.head.visible=false;
 playerModel.userData.torso.visible=false;
 playerModel.userData.legs.forEach(x=>x.visible=false);
 
-/* ---------------- AI 길찾기 ---------------- */
+/* AI 길찾기 */
 
-// 격자형 BFS 길찾기.
-// 장애물이 있는 칸은 경로로 선택하지 않는다.
 const GRID_MIN=-28;
 const GRID_STEP=2;
 const GRID_SIZE=29;
@@ -364,7 +350,7 @@ function findPath(sx,sz,gx,gz){
  return path;
 }
 
-/* ---------------- AI 캐릭터 ---------------- */
+/* AI 캐릭터 */
 
 const enemies=[];
 const teammates=[];
@@ -406,9 +392,8 @@ function setupTeams(){
  }
 }
 
-/* ---------------- 발사 / 판정 ---------------- */
+/* 발사 */
 
-// 현실적인 무기 대신 가상의 에너지 펄스 사용
 const raycaster=new THREE.Raycaster();
 
 function firePulse(){
@@ -426,7 +411,6 @@ function firePulse(){
   if(o.isMesh)targetMeshes.push(o);
  }));
 
- // 벽과 캐릭터 중 먼저 맞는 대상을 판정
  const wallHits=raycaster.intersectObjects(obstacles,false);
  const targetHits=raycaster.intersectObjects(targetMeshes,false);
 
@@ -452,7 +436,6 @@ function firePulse(){
   }
  }
 
- // 짧은 빛줄기
  const end=origin.clone().add(direction.multiplyScalar(35));
  const geo=new THREE.BufferGeometry().setFromPoints([origin,end]);
  const beam=new THREE.Line(
@@ -465,7 +448,7 @@ function firePulse(){
  },90);
 }
 
-/* ---------------- AI 행동 ---------------- */
+/* AI 행동 */
 
 function botCanSee(bot){
  const from=bot.model.position.clone();
@@ -503,7 +486,6 @@ function botMove(bot,dt){
 
  const pos=bot.model.position;
 
- // 경로의 다음 지점으로 이동
  while(bot.path.length>0 &&
   pos.distanceTo(bot.path[0])<1.2){
   bot.path.shift();
@@ -524,16 +506,12 @@ function botMove(bot,dt){
    dx=dir.x*speed*dt;
    dz=dir.z*speed*dt;
    moving=true;
-
-   // 이동 방향으로 몸을 돌림
    bot.model.rotation.y=Math.atan2(dir.x,dir.z);
   }
  }
 
- // AI도 충돌 검사를 거쳐 이동
  moveWithCollision(bot.model,dx,dz,0.48);
 
- // 막혀 있을 때 무작정 벽을 통과하지 않음
  if(moving && Math.abs(dx)+Math.abs(dz)>0.001){
   bot.model.userData.legs[0].rotation.x=Math.sin(performance.now()*0.009)*0.5;
   bot.model.userData.legs[1].rotation.x=-bot.model.userData.legs[0].rotation.x;
@@ -541,7 +519,6 @@ function botMove(bot,dt){
   bot.model.userData.arms[1].rotation.x=-bot.model.userData.arms[1].rotation.x;
  }
 
- // AI의 점프 동작
  if(bot.jumpTimer<=0){
   bot.jumpTimer=5+Math.random()*4;
   bot.model.userData.torso.position.y=1.35;
@@ -550,12 +527,10 @@ function botMove(bot,dt){
   },400);
  }
 
- // AI 슬라이딩
  if(bot.slideTimer<=0 && Math.random()<0.003){
   bot.slideTimer=0.7;
  }
 
- // AI 공격: 벽에 막히면 공격하지 않음
  if(bot.fireTimer<=0 && botCanSee(bot)){
   bot.fireTimer=1.8+Math.random()*1.7;
 
@@ -566,7 +541,7 @@ function botMove(bot,dt){
  }
 }
 
-/* ---------------- 점수와 라운드 ---------------- */
+/* 점수와 라운드 */
 
 let blueScore=0;
 let redScore=0;
@@ -624,7 +599,7 @@ function updateHealth(){
  }
 }
 
-/* ---------------- 조작 ---------------- */
+/* 조이스틱 입력 */
 
 let joyX=0,joyY=0;
 let joyActive=false;
@@ -635,12 +610,17 @@ const stick=document.getElementById("stick");
 
 function setJoystick(e){
  const r=joy.getBoundingClientRect();
+
  let x=e.clientX-(r.left+r.width/2);
  let y=e.clientY-(r.top+r.height/2);
 
  const max=42;
  const len=Math.hypot(x,y);
- if(len>max){x=x/len*max;y=y/len*max;}
+
+ if(len>max){
+  x=x/len*max;
+  y=y/len*max;
+ }
 
  joyX=x/max;
  joyY=y/max;
@@ -650,6 +630,7 @@ function setJoystick(e){
 }
 
 joy.addEventListener("pointerdown",e=>{
+ e.preventDefault();
  joyActive=true;
  joyPointer=e.pointerId;
  joy.setPointerCapture(e.pointerId);
@@ -657,26 +638,31 @@ joy.addEventListener("pointerdown",e=>{
 });
 
 joy.addEventListener("pointermove",e=>{
- if(joyActive&&e.pointerId===joyPointer)setJoystick(e);
+ if(joyActive&&e.pointerId===joyPointer){
+  setJoystick(e);
+ }
 });
 
 function resetJoystick(){
  joyActive=false;
  joyPointer=null;
- joyX=0;joyY=0;
- stick.style.left="38px";
- stick.style.top="38px";
+ joyX=0;
+ joyY=0;
+ stick.style.left="40px";
+ stick.style.top="40px";
 }
 
 joy.addEventListener("pointerup",resetJoystick);
 joy.addEventListener("pointercancel",resetJoystick);
 
 /* 시점 회전 */
+
 let lookPointer=null;
 let lastX=0,lastY=0;
 
 renderer.domElement.addEventListener("pointerdown",e=>{
  if(e.clientX<170 && e.clientY>innerHeight-180)return;
+
  lookPointer=e.pointerId;
  lastX=e.clientX;
  lastY=e.clientY;
@@ -704,7 +690,7 @@ renderer.domElement.addEventListener("pointercancel",()=>{
  lookPointer=null;
 });
 
-/* ---------------- 점프 ---------------- */
+/* 점프 */
 
 function jump(){
  if(player.grounded){
@@ -713,7 +699,7 @@ function jump(){
  }
 }
 
-/* ---------------- 슬라이딩 ---------------- */
+/* 슬라이딩 */
 
 function slide(){
  if(player.grounded && player.sliding<=0){
@@ -721,39 +707,48 @@ function slide(){
  }
 }
 
-/* ---------------- 방어막 ---------------- */
+/* 방어막 */
 
 function activateShield(){
  player.shield=1.5;
 }
 
-/* ---------------- 버튼 ---------------- */
+/* 버튼 */
 
 document.getElementById("jump").addEventListener("pointerdown",e=>{
- e.preventDefault();jump();
-});
-document.getElementById("slide").addEventListener("pointerdown",e=>{
- e.preventDefault();slide();
-});
-document.getElementById("fire").addEventListener("pointerdown",e=>{
- e.preventDefault();firePulse();
-});
-document.getElementById("shield").addEventListener("pointerdown",e=>{
- e.preventDefault();activateShield();
+ e.preventDefault();
+ jump();
 });
 
-/* ---------------- 키보드 ---------------- */
+document.getElementById("slide").addEventListener("pointerdown",e=>{
+ e.preventDefault();
+ slide();
+});
+
+document.getElementById("fire").addEventListener("pointerdown",e=>{
+ e.preventDefault();
+ firePulse();
+});
+
+document.getElementById("shield").addEventListener("pointerdown",e=>{
+ e.preventDefault();
+ activateShield();
+});
+
+/* 키보드 */
 
 const keys={};
+
 window.addEventListener("keydown",e=>{
  keys[e.code]=true;
  if(e.code==="Space")jump();
  if(e.code==="ShiftLeft")slide();
  if(e.code==="KeyF")firePulse();
 });
+
 window.addEventListener("keyup",e=>keys[e.code]=false);
 
-/* ---------------- 게임 모드 ---------------- */
+/* 게임 모드 */
 
 document.getElementById("one").onclick=()=>{
  mode=1;
@@ -769,59 +764,88 @@ document.getElementById("two").onclick=()=>{
 
 document.getElementById("start").onclick=()=>{
  document.getElementById("menu").style.display="none";
- blueScore=0;redScore=0;round=1;
+
+ blueScore=0;
+ redScore=0;
+ round=1;
+
  player.hp=100;
- player.x=0;player.z=23;
+ player.x=0;
+ player.z=23;
  player.yaw=Math.PI;
  player.pitch=0;
+
  playerModel.position.set(0,0,23);
+
  updateHealth();
+
  document.getElementById("score").textContent="BLUE 0 : 0 RED";
  document.getElementById("round").textContent="ROUND 1";
+
  enemies.forEach(e=>scene.remove(e.model));
  setupTeams();
 };
 
-/* ---------------- 카메라 / 이동 ---------------- */
+/* 플레이어 이동 - 조이스틱 수정 */
 
 function updatePlayer(dt){
+
+ // 카메라가 바라보는 전방
  const forward=new THREE.Vector3(
-  Math.sin(player.yaw),0,-Math.cos(player.yaw)
+  Math.sin(player.yaw),
+  0,
+  -Math.cos(player.yaw)
  );
 
+ // 카메라 기준 오른쪽
  const right=new THREE.Vector3(
-  Math.cos(player.yaw),0,Math.sin(player.yaw)
+  Math.cos(player.yaw),
+  0,
+  Math.sin(player.yaw)
  );
 
- let mx=joyX;
- let mz=joyY;
+ // 조이스틱 좌우 입력
+ let horizontal=joyX;
 
- if(keys["KeyW"]||keys["ArrowUp"])mz-=1;
- if(keys["KeyS"]||keys["ArrowDown"])mz+=1;
- if(keys["KeyA"]||keys["ArrowLeft"])mx-=1;
- if(keys["KeyD"]||keys["ArrowRight"])mx+=1;
+ // 조이스틱 위쪽은 전진, 아래쪽은 후진
+ let vertical=-joyY;
 
- const len=Math.hypot(mx,mz);
- if(len>1){mx/=len;mz/=len;}
+ // 키보드 입력
+ if(keys["KeyW"]||keys["ArrowUp"])vertical+=1;
+ if(keys["KeyS"]||keys["ArrowDown"])vertical-=1;
+ if(keys["KeyA"]||keys["ArrowLeft"])horizontal-=1;
+ if(keys["KeyD"]||keys["ArrowRight"])horizontal+=1;
 
- const direction=new THREE.Vector3()
-  .addScaledVector(right,mx)
-  .addScaledVector(forward,-mz);
+ // 대각선 속도 보정
+ const inputLength=Math.hypot(horizontal,vertical);
+
+ if(inputLength>1){
+  horizontal/=inputLength;
+  vertical/=inputLength;
+ }
+
+ // 실제 이동 방향
+ const direction=new THREE.Vector3();
+
+ direction.addScaledVector(right,horizontal);
+ direction.addScaledVector(forward,vertical);
 
  const speed=player.sliding>0?7.5:5.2;
 
- if(direction.length()>0.01){
+ if(direction.lengthSq()>0.0001){
   direction.normalize();
+
   moveWithCollision(
    playerModel,
    direction.x*speed*dt,
    direction.z*speed*dt
   );
-  player.x=playerModel.position.x;
-  player.z=playerModel.position.z;
  }
 
- // 중력과 점프
+ player.x=playerModel.position.x;
+ player.z=playerModel.position.z;
+
+ // 점프와 중력
  player.vy-=18*dt;
  player.y+=player.vy*dt;
 
@@ -836,7 +860,7 @@ function updatePlayer(dt){
 
  const crouch=player.sliding>0?0.55:1;
 
- // 1인칭 카메라 높이
+ // 1인칭 카메라
  camera.position.set(
   player.x,
   1.65*crouch+player.y,
@@ -847,21 +871,22 @@ function updatePlayer(dt){
  camera.rotation.y=player.yaw;
  camera.rotation.x=player.pitch;
 
- // 플레이어 팔
- const armY=player.sliding>0?0.45:0.9;
+ // 팔 움직임
  playerModel.userData.arms.forEach((a,i)=>{
   a.visible=true;
-  a.position.y=armY;
+  a.position.y=player.sliding>0?0.45:0.9;
   a.position.x=i===0?-0.55:0.55;
   a.rotation.x=player.sliding>0?-0.7:0;
  });
 
- playerModel.position.set(player.x,player.y,player.z);
+ playerModel.position.set(
+  player.x,
+  player.y,
+  player.z
+ );
 }
 
-/* ---------------- 게임 루프 ---------------- */
-
-let running=false;
+/* 게임 루프 */
 
 function animate(){
  requestAnimationFrame(animate);
@@ -870,15 +895,15 @@ function animate(){
 
  if(document.getElementById("menu").style.display==="none"){
   updatePlayer(dt);
-
   enemies.forEach(bot=>botMove(bot,dt));
  }
 
  renderer.render(scene,camera);
 }
+
 animate();
 
-/* ---------------- 화면 크기 ---------------- */
+/* 화면 크기 */
 
 window.addEventListener("resize",()=>{
  camera.aspect=innerWidth/innerHeight;
